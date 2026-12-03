@@ -4,6 +4,7 @@ import { buildNode } from './goal-graph/identity.ts';
 import { compileGoalGraph, makeGoalGraphHead } from './goal-graph/compiler.ts';
 import { renewFounderProposal } from './founder-renewal.ts';
 import { FOUNDER_BOOKKEEPING_SCHEMA } from './native-goal-intake.ts';
+import { OPERATIONAL_WORK_SCHEMA, isOperationalWorkSource, parseOperationalWorkIntent } from './operational-work-intake.ts';
 import type { GoalGraphNode } from './goal-graph/types.ts';
 
 const NOW = '2026-10-25T00:00:00.000Z', EXPIRES = '2026-10-25T00:15:00.000Z';
@@ -75,4 +76,25 @@ test('renewal does not invent an intent for a non-bookkeeping proposal', async (
   const h = fixture('unrelated', { schema: 'telegram.other-intent.v1' });
   assert.equal((await renewFounderProposal(h.deps)).status, 'renewed');
   assert.equal('intent' in (h.saved() as any), false);
+});
+test('renewal refuses an operational Work proposal instead of rewriting its provenance', async () => {
+  const byIntent = fixture('unrelated', { schema: OPERATIONAL_WORK_SCHEMA, version: 1 });
+  assert.deepEqual(await renewFounderProposal(byIntent.deps), { status: 'not_renewable', writerAuthority: false });
+  assert.equal(byIntent.writes(), 0);
+
+  // Same refusal when only the proposed node identifies the Work source.
+  const parsed = parseOperationalWorkIntent({ schema: OPERATIONAL_WORK_SCHEMA, version: 1, tenantId: 'cambium',
+    clientRequestId: 'renewal-fixture', expectedHeadDigest: null, goals: [{ namespace: 'founder-operational-work',
+      externalId: 'cambium-work', parentNodeId: null, scope: 'meso', desiredState: 'Cambium Work', currentState: 'draft',
+      owner: 'founder', nextAction: 'review', waitCondition: null, proofRequired: true, reviewAt: null, status: 'active',
+      workObjectId: 'sapling:cambium', workObjectKind: 'sapling', pinnedLoadoutId: null, metadata: {} }] },
+    'access:test', { graphVersion: 1, now: NOW });
+  assert.equal(parsed.accepted, true, JSON.stringify(parsed));
+  if (!parsed.accepted || parsed.compile.status !== 'compiled') throw Error('fixture');
+  assert.equal(isOperationalWorkSource(parsed.node), true);
+  const byNode = fixture('unrelated');
+  byNode.deps.proposal = { ...byNode.deps.proposal, changeSet: parsed.compile.changeSet };
+  byNode.deps.input = { ...byNode.deps.input, changeDigest: parsed.compile.changeSet.changeDigest };
+  assert.equal((await renewFounderProposal(byNode.deps)).status, 'not_renewable');
+  assert.equal(byNode.writes(), 0);
 });
