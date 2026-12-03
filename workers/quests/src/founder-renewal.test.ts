@@ -98,3 +98,19 @@ test('renewal refuses an operational Work proposal instead of rewriting its prov
   assert.equal((await renewFounderProposal(byNode.deps)).status, 'not_renewable');
   assert.equal(byNode.writes(), 0);
 });
+test('renewal refuses direction execution and claim acceptance proposals, which need their original intent', async () => {
+  for (const schema of ['cambium.founder.direction-execution-intent.v1', 'cambium.founder.claim-result-acceptance-intent.v1']) {
+    const h = fixture('unrelated', { schema, version: 1 });
+    assert.deepEqual(await renewFounderProposal(h.deps), { status: 'not_renewable', writerAuthority: false }, schema);
+    assert.equal(h.writes(), 0, schema);
+  }
+  // Same refusal when only the proposed node's namespace identifies the proposal.
+  for (const namespace of ['founder-direction-execution', 'founder-claim-acceptance']) {
+    const h = fixture('unrelated');
+    const changeSet = { ...h.deps.proposal.changeSet,
+      nodesToCreate: h.deps.proposal.changeSet.nodesToCreate.map(row => ({ ...row, namespace })) };
+    h.deps.proposal = { ...h.deps.proposal, changeSet };
+    assert.equal((await renewFounderProposal(h.deps)).status, 'not_renewable', namespace);
+    assert.equal(h.writes(), 0, namespace);
+  }
+});
