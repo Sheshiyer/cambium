@@ -5,6 +5,13 @@ import type { FounderDecisionStore } from './goal-graph-store.ts';
 import type { GoalGraphNode, GoalGraphLoadoutAuthority } from './goal-graph/types.ts';
 import { FOUNDER_BOOKKEEPING_SCHEMA } from './native-goal-intake.ts';
 import { OPERATIONAL_WORK_NAMESPACE, OPERATIONAL_WORK_SCHEMA } from './operational-work-intake.ts';
+import { DIRECTION_EXECUTION_SCHEMA } from './direction-execution.ts';
+import { CLAIM_ACCEPTANCE_SCHEMA } from '../../../shared/iverif-claim-proof.ts';
+
+// Proposals whose approval is only usable with their original intent and
+// provenance. Renewal keeps neither, so it must not produce one of these.
+const PINNED_INTENT_SCHEMAS: readonly string[] = [OPERATIONAL_WORK_SCHEMA, DIRECTION_EXECUTION_SCHEMA, CLAIM_ACCEPTANCE_SCHEMA];
+const PINNED_INTENT_NAMESPACES: readonly string[] = [OPERATIONAL_WORK_NAMESPACE, 'founder-direction-execution', 'founder-claim-acceptance'];
 
 export interface FounderRenewalInput {
   proposalId: string; version: number; changeDigest: string; nonce: string; expiresAt: string;
@@ -43,15 +50,17 @@ export async function renewFounderProposal(deps: {
   const existing = await store.readDecisionReceipt(p.tenantId, input.changeDigest, p.nonce);
   if (existing) return refuse('already_decided');
   if (!['pending','stale'].includes(String(deps.task.status))) return refuse('conflict');
-  // Renewal rewrites node provenance to `founder-renewal:`. An operational Work
-  // source is recognised by its founder-operational-work provenance, so a renewed
-  // one would commit a Work node that directions cannot join and that a later
-  // proposal could not replace. Refuse; the founder prepares the Work again.
+  // Renewal rewrites node provenance to `founder-renewal:` and keeps the intent
+  // only for bookkeeping. An operational Work source is recognised by its
+  // provenance; direction execution is admitted, and a claim result accepted,
+  // only from the stored intent. A renewed one of these could be approved and
+  // committed yet never joined, admitted or accepted. Refuse; the founder
+  // prepares the proposal again.
   const intent = deps.task.intent as Record<string, unknown> | null | undefined;
   const touched = [...p.changeSet.nodesToCreate, ...p.changeSet.nodesToRemove,
     ...p.changeSet.nodesToUpdate.flatMap(update => [update.before, update.after])];
-  if ((!!intent && typeof intent === 'object' && intent.schema === OPERATIONAL_WORK_SCHEMA)
-      || touched.some(node => node.namespace === OPERATIONAL_WORK_NAMESPACE)) return refuse('not_renewable');
+  if ((!!intent && typeof intent === 'object' && PINNED_INTENT_SCHEMAS.includes(String(intent.schema)))
+      || touched.some(node => PINNED_INTENT_NAMESPACES.includes(node.namespace))) return refuse('not_renewable');
   const head = await store.readHead(p.tenantId);
   const nodes = await store.readNodes(p.tenantId);
   const after = await store.readHead(p.tenantId);
