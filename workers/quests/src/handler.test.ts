@@ -17748,6 +17748,13 @@ async function iverifNativeCycleHarness(founderId = 'pid_founder_native') {
   return{...h,deps,d1,native,bridge,approve,proposalId,direction,signal,objects,other(){principal='access:other';},revoke(){authorized=false;}};
 }
 
+test('iverif native cycle · the operational graph reads back the Work source decision from its goal', async()=>{
+  const h=await iverifNativeCycleHarness();
+  const web=await handle(req('GET','/v1/founder/graph?workObjectId=sapling%3Aiverif',{headers:founderWebHeaders()}),h.deps);assert.equal(web.status,200,web.body);
+  // The Work intent names its Work on goals[0]; direction and acceptance intents use `input`.
+  const work=body(web).decisions.filter((row:any)=>row.workObjectId==='sapling:iverif'&&row.taskId===undefined);
+  assert.equal(work.length,1,web.body);assert.equal(work[0].decision,'approved');assert.equal(work[0].kind,'d1-operational-decision');assert.equal(work[0].canonicalReadback,true);
+});
 for(const founderId of ['pid_founder_native','access:pid_founder_web'])for(const resultDecision of ['approved','rejected'] as const)test('iverif native cycle · approval, separate admission, single launch and immutable source result · '+resultDecision+' · '+(founderId.startsWith('access:')?'access identity':'native identity'), {skip:!process.env.IVERIF_CLAIM_ARTIFACT_FIXTURE}, async()=>{
   const h=await iverifNativeCycleHarness(founderId);
   const {CLAIM_POLICY,CLAIM_POLICY_DIGEST,claimDigest,canonicalClaimJson,validateClaimArtifact}=await import('../../../shared/iverif-claim-proof.ts');

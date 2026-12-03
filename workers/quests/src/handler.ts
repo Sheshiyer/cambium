@@ -5597,6 +5597,19 @@ const MCP_GATE_PATHS = new Set([
 const MCP_GOAL_GRAPH_ACTION = 'goal-graph.apply-approved-change';
 const MCP_CHANGE_DIGEST_RE = /^sha256:[a-f0-9]{64}$/;
 
+/**
+ * Work identity of a founder operational intent. Direction execution and claim
+ * acceptance carry it at the top level or under `input`; the operational Work
+ * intent carries it on its single goal.
+ */
+function operationalIntentWorkObjectId(intent: Record<string, unknown>): string | null {
+  if (typeof intent.workObjectId === 'string') return intent.workObjectId;
+  if (isRecord(intent.input) && typeof intent.input.workObjectId === 'string') return intent.input.workObjectId;
+  if (intent.schema === OPERATIONAL_WORK_SCHEMA && Array.isArray(intent.goals) && intent.goals.length === 1
+      && isRecord(intent.goals[0]) && typeof intent.goals[0].workObjectId === 'string') return intent.goals[0].workObjectId;
+  return null;
+}
+
 function mcpGoalGraphChangeDigest(intent: McpActionIntentV1, args: Record<string, unknown>): string | null {
   if (intent.action_kind !== MCP_GOAL_GRAPH_ACTION) return null;
   const keys = Object.keys(args);
@@ -5892,7 +5905,7 @@ export async function handle(req: SimpleRequest, deps: HandlerDeps): Promise<Sim
         const decisions: Array<Record<string, unknown>> = [];
         for (const key of keys) {
           const task = parseJsonObject(await deps.kv.get(key));
-          if (!task || !isRecord(task.intent) || !(operational?[OPERATIONAL_WORK_SCHEMA,DIRECTION_EXECUTION_SCHEMA,CLAIM_ACCEPTANCE_SCHEMA].includes(String(task.intent.schema))&&(task.intent.workObjectId===workFilter||isRecord(task.intent.input)&&task.intent.input.workObjectId===workFilter):task.intent.schema===FOUNDER_BOOKKEEPING_SCHEMA) || task.tenantId !== 'cambium'
+          if (!task || !isRecord(task.intent) || !(operational?[OPERATIONAL_WORK_SCHEMA,DIRECTION_EXECUTION_SCHEMA,CLAIM_ACCEPTANCE_SCHEMA].includes(String(task.intent.schema))&&operationalIntentWorkObjectId(task.intent)===workFilter:task.intent.schema===FOUNDER_BOOKKEEPING_SCHEMA) || task.tenantId !== 'cambium'
               || !Number.isInteger(task.graphVersion)) continue;
           const decision = await projectedGoalGraphDecision(deps.goalGraphStore, task, 'cambium');
           if (decision === undefined) return json(503, { error: 'goal_graph_decision_read_unconfirmed' });
@@ -5900,7 +5913,7 @@ export async function handle(req: SimpleRequest, deps: HandlerDeps): Promise<Sim
           // A rejection records a decision without advancing the graph head.
           if (decision.decision === 'approved' && Number(task.graphVersion) > head.graphVersion) continue;
           decisions.push({ ...decision, proposalId: `cambium:${task.changeDigest}`, changeDigest: task.changeDigest,
-            graphVersion: task.graphVersion, ...(operational&&isRecord(task.intent.input)?{workObjectId:task.intent.input.workObjectId,taskId:task.intent.input.taskId,artifactDigest:task.intent.artifactDigest??null}:{}), canonicalReadback: true, kind: operational?'d1-operational-decision':'d1-bookkeeping-decision' });
+            graphVersion: task.graphVersion, ...(operational&&isRecord(task.intent.input)?{workObjectId:task.intent.input.workObjectId,taskId:task.intent.input.taskId,artifactDigest:task.intent.artifactDigest??null}:operational?{workObjectId:operationalIntentWorkObjectId(task.intent)}:{}), canonicalReadback: true, kind: operational?'d1-operational-decision':'d1-bookkeeping-decision' });
         }
         const servedAt = deps.now?.() ?? new Date().toISOString();
         const departmentSources = await readDepartmentSources({tenantId:'cambium',headDigest:head.graphDigest,observedAt:servedAt,nodes},deps.departmentReaders);
