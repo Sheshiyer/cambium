@@ -32,6 +32,13 @@ export async function putLibraryNode(db: CuriousDb, principal: Principal, payloa
   const personal = "personal" in record ? record.personal : undefined;
   if (personal !== undefined && !hasScope(principal, "library:personal:write")) return json(403, { ok: false, error: "personal_scope_required" });
   if (personal === undefined && !hasScope(principal, "library:write")) return json(403, { ok: false, error: "denied" });
+  const existing = await db.get<{ id: string; personal_ciphertext: string | null }>("SELECT id, personal_ciphertext FROM nodes WHERE id = ?1 AND deleted_at IS NULL", [record.id]);
+  // Writing personal fields onto an existing shared node converts it to a
+  // personal node (which personal-only credentials may then tombstone), so the
+  // conversion needs shared-write permission too.
+  if (existing && existing.personal_ciphertext === null && personal !== undefined && !hasScope(principal, "library:write")) {
+    return json(403, { ok: false, error: "library_write_required" });
+  }
   let ciphertext: string | null = null;
   if (personal !== undefined) {
     if (!fieldKey) return json(503, { ok: false, error: "field_key_unavailable" });
@@ -40,7 +47,6 @@ export async function putLibraryNode(db: CuriousDb, principal: Principal, payloa
   }
   const at = now.toISOString();
   const body = JSON.stringify({ title: record.title, body: record.body ?? null });
-  const existing = await db.get<{ id: string }>("SELECT id FROM nodes WHERE id = ?1 AND deleted_at IS NULL", [record.id]);
   if (existing) {
     if (personal !== undefined) {
       await db.run(

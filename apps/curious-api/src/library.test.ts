@@ -91,6 +91,38 @@ test("a personal-only token cannot tombstone a shared node", async () => {
   assert.equal((await route(new Request("http://127.0.0.1/v1/library/nodes/shared-keep", { method: "DELETE", headers: writerHeaders }), {}, deps(db))).status, 200);
 });
 
+test("a personal-only token cannot convert a shared node to personal and then tombstone it", async () => {
+  const db = await memoryDb();
+  const env: WorkerEnv = { CURIOUS_FIELD_KEY: ephemeralKey() };
+  const writer = await tokenFor(db, "scribe", ["library:write"]);
+  const personalOnly = await tokenFor(db, "aletheios", ["library:personal:write", "library:personal:read"]);
+  const writerHeaders = { authorization: `Bearer ${writer}`, "x-curious-agent": "scribe", "content-type": "application/json" };
+  const personalHeaders = { authorization: `Bearer ${personalOnly}`, "x-curious-agent": "aletheios", "content-type": "application/json" };
+  assert.equal((await route(new Request("http://127.0.0.1/v1/library/nodes", {
+    method: "POST",
+    headers: writerHeaders,
+    body: JSON.stringify({ id: "shared-convert", tenantId: "thoughtseed", title: "Shared", body: "kept" }),
+  }), env, deps(db))).status, 201);
+  const convert = await route(new Request("http://127.0.0.1/v1/library/nodes", {
+    method: "POST",
+    headers: personalHeaders,
+    body: JSON.stringify({ id: "shared-convert", tenantId: "thoughtseed", title: "Replaced", personal: {} }),
+  }), env, deps(db));
+  assert.equal(convert.status, 403);
+  assert.equal((await convert.json() as { error: string }).error, "library_write_required");
+  const row = await db.get<{ body: string; personal_ciphertext: string | null }>("SELECT body, personal_ciphertext FROM nodes WHERE id = ?1", ["shared-convert"]);
+  assert.equal(row?.personal_ciphertext, null);
+  assert.equal(JSON.parse(row?.body ?? "{}").title, "Shared");
+  const deleted = await route(new Request("http://127.0.0.1/v1/library/nodes/shared-convert", { method: "DELETE", headers: personalHeaders }), env, deps(db));
+  assert.equal(deleted.status, 403);
+  const created = await route(new Request("http://127.0.0.1/v1/library/nodes", {
+    method: "POST",
+    headers: personalHeaders,
+    body: JSON.stringify({ id: "personal-new", tenantId: "thoughtseed", title: "Mine", personal: { note: "private" } }),
+  }), env, deps(db));
+  assert.equal(created.status, 201);
+});
+
 test("shared and personal nodes stay tombstoned for 30 days and are then wiped", async () => {
   const db = await memoryDb();
   const key = ephemeralKey();
