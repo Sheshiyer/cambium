@@ -3,17 +3,16 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { signAccessJwt } from "./access.ts";
 import type { Deps } from "./deps.ts";
 import { chainHashes } from "./muse.ts";
 import { DEFAULT_EXPORT_ROOT, exportFiles, importHistoricalFiles, parseLedger } from "./provenance.ts";
 import { route, type WorkerEnv } from "./router.ts";
+import { createTestAccess } from "./testing/access-keys.ts";
 import { memoryDb } from "./testing/memory-db.ts";
 import { installIssuerCredential } from "./tokens.ts";
 
 const NOW = new Date("2026-11-17T00:00:00.000Z");
 const ISSUER = "issuer-token-under-test";
-const HMAC = "ephemeral-access-hmac-under-test";
 const MAGE = "mage@example.invalid";
 
 let sequence = 400;
@@ -75,10 +74,11 @@ test("a worked draft, gate, and receipt keep their hashes, and historical approv
   assert.equal((await post("/v1/muse/drafts", { id: "draft-fixture", problemId: "prob-fixture", body: draftBody })).status, 201);
   assert.equal((await post("/v1/muse/gates", { id: "gate-fixture", draftId: "draft-fixture", checks: ["reviewed"] })).status, 201);
 
-  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, CURIOUS_ACCESS_HMAC_KEY: HMAC };
+  const access = await createTestAccess(NOW);
+  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
   const approved = await route(new Request("http://127.0.0.1/v1/approve", {
     method: "POST",
-    headers: { "cf-access-jwt-assertion": await signAccessJwt({ email: MAGE }, HMAC), "content-type": "application/json" },
+    headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
     body: JSON.stringify({ decision: "approve", gateId: "gate-fixture", note: "fixture" }),
   }), env, deps(db));
   assert.equal(approved.status, 201);
@@ -137,11 +137,12 @@ test("a receipt refuses a gate from another draft, an approval for another gate,
     headers: extra,
     body: JSON.stringify(body),
   }), {}, deps(db));
-  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, CURIOUS_ACCESS_HMAC_KEY: HMAC };
+  const access = await createTestAccess(NOW);
+  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
   const decide = async (decision: string, gateId: string) => {
     const response = await route(new Request("http://127.0.0.1/v1/approve", {
       method: "POST",
-      headers: { "cf-access-jwt-assertion": await signAccessJwt({ email: MAGE }, HMAC), "content-type": "application/json" },
+      headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
       body: JSON.stringify({ decision, gateId }),
     }), env, deps(db));
     assert.equal(response.status, 201);
