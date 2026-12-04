@@ -127,3 +127,49 @@ test("a worked draft, gate, and receipt keep their hashes, and historical approv
   assert.equal(DEFAULT_EXPORT_ROOT, "/workspace/pr-team");
   assert.deepEqual(await exportFiles(undefined, []), { written: [], unchanged: [], conflicts: [] });
 });
+
+test("a receipt refuses a gate from another draft, an approval for another gate, and a reject decision", async () => {
+  const db = await memoryDb();
+  const token = await agentToken(db, "composer", ["muse:write", "muse:read"]);
+  const headers = { authorization: `Bearer ${token}`, "x-curious-agent": "composer", "content-type": "application/json" };
+  const post = async (pathName: string, body: unknown, extra: Record<string, string> = headers) => route(new Request(`http://127.0.0.1${pathName}`, {
+    method: "POST",
+    headers: extra,
+    body: JSON.stringify(body),
+  }), {}, deps(db));
+  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, CURIOUS_ACCESS_HMAC_KEY: HMAC };
+  const decide = async (decision: string, gateId: string) => {
+    const response = await route(new Request("http://127.0.0.1/v1/approve", {
+      method: "POST",
+      headers: { "cf-access-jwt-assertion": await signAccessJwt({ email: MAGE }, HMAC), "content-type": "application/json" },
+      body: JSON.stringify({ decision, gateId }),
+    }), env, deps(db));
+    assert.equal(response.status, 201);
+    return (await response.json() as { approvalId: string }).approvalId;
+  };
+  assert.equal((await post("/v1/muse/signals", { id: "sig-chain", title: "Signal", body: "Signal" })).status, 201);
+  assert.equal((await post("/v1/muse/problems", { id: "prob-chain", signalId: "sig-chain", statement: "Problem" })).status, 201);
+  assert.equal((await post("/v1/muse/drafts", { id: "draft-a", problemId: "prob-chain", body: "Draft A" })).status, 201);
+  assert.equal((await post("/v1/muse/drafts", { id: "draft-b", problemId: "prob-chain", body: "Draft B" })).status, 201);
+  assert.equal((await post("/v1/muse/gates", { id: "gate-a", draftId: "draft-a", checks: ["reviewed"] })).status, 201);
+  assert.equal((await post("/v1/muse/gates", { id: "gate-b", draftId: "draft-b", checks: ["reviewed"] })).status, 201);
+  const approveA = await decide("approve", "gate-a");
+  const rejectB = await decide("reject", "gate-b");
+
+  const mismatch = async (body: unknown) => {
+    const response = await post("/v1/muse/receipts", body);
+    assert.equal(response.status, 409);
+    assert.equal((await response.json() as { error: string }).error, "receipt_chain_mismatch");
+  };
+  await mismatch({ id: "r1", draftId: "draft-b", gateId: "gate-a", approvalId: approveA });
+  await mismatch({ id: "r2", draftId: "draft-b", gateId: "gate-b", approvalId: approveA });
+  await mismatch({ id: "r3", draftId: "draft-b", gateId: "gate-b", approvalId: rejectB });
+  assert.equal(await db.get("SELECT id FROM receipts"), null);
+
+  const reader = await agentToken(db, "observer", ["muse:read"]);
+  const probe = await post("/v1/muse/receipts", { id: "r4", draftId: "nope", gateId: "nope", approvalId: "nope" }, { ...headers, authorization: `Bearer ${reader}`, "x-curious-agent": "observer" });
+  assert.equal(probe.status, 403);
+
+  const ok = await post("/v1/muse/receipts", { id: "r5", draftId: "draft-a", gateId: "gate-a", approvalId: approveA });
+  assert.equal(ok.status, 201);
+});
