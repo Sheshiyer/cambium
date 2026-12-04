@@ -79,7 +79,7 @@ test("a worked draft, gate, and receipt keep their hashes, and historical approv
   const approved = await route(new Request("http://127.0.0.1/v1/approve", {
     method: "POST",
     headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
-    body: JSON.stringify({ decision: "approve", gateId: "gate-fixture", note: "fixture" }),
+    body: JSON.stringify({ decision: "approve", draftId: "draft-fixture", gateId: "gate-fixture", note: "fixture" }),
   }), env, deps(db));
   assert.equal(approved.status, 201);
   const approvalId = (await approved.json() as { approvalId: string }).approvalId;
@@ -139,11 +139,11 @@ test("a receipt refuses a gate from another draft, an approval for another gate,
   }), {}, deps(db));
   const access = await createTestAccess(NOW);
   const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
-  const decide = async (decision: string, gateId: string) => {
+  const decide = async (decision: string, gateId: string, draftId: string) => {
     const response = await route(new Request("http://127.0.0.1/v1/approve", {
       method: "POST",
       headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
-      body: JSON.stringify({ decision, gateId }),
+      body: JSON.stringify({ decision, draftId, gateId }),
     }), env, deps(db));
     assert.equal(response.status, 201);
     return (await response.json() as { approvalId: string }).approvalId;
@@ -154,8 +154,8 @@ test("a receipt refuses a gate from another draft, an approval for another gate,
   assert.equal((await post("/v1/muse/drafts", { id: "draft-b", problemId: "prob-chain", body: "Draft B" })).status, 201);
   assert.equal((await post("/v1/muse/gates", { id: "gate-a", draftId: "draft-a", checks: ["reviewed"] })).status, 201);
   assert.equal((await post("/v1/muse/gates", { id: "gate-b", draftId: "draft-b", checks: ["reviewed"] })).status, 201);
-  const approveA = await decide("approve", "gate-a");
-  const rejectB = await decide("reject", "gate-b");
+  const approveA = await decide("approve", "gate-a", "draft-a");
+  const rejectB = await decide("reject", "gate-b", "draft-b");
 
   const mismatch = async (body: unknown) => {
     const response = await post("/v1/muse/receipts", body);
@@ -175,7 +175,7 @@ test("a receipt refuses a gate from another draft, an approval for another gate,
   assert.equal(ok.status, 201);
 });
 
-test("an approval cannot cover a draft or gate created after it", async () => {
+test("an approval must name a stored draft and gate, so content written after it cannot be covered", async () => {
   const db = await memoryDb();
   let clock = NOW.getTime();
   const ticking = (): Deps => ({ ...deps(db), now: () => new Date((clock += 1000)) });
@@ -186,17 +186,28 @@ test("an approval cannot cover a draft or gate created after it", async () => {
     headers,
     body: JSON.stringify(body),
   }), {}, ticking());
+  // A request whose body is still open: the server has already stamped its start time.
+  const held = (pathName: string, body: unknown) => {
+    const encoder = new TextEncoder();
+    let release = () => {};
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        release = () => {
+          controller.enqueue(encoder.encode(JSON.stringify(body)));
+          controller.close();
+        };
+      },
+    });
+    const response = route(new Request(`http://127.0.0.1${pathName}`, { method: "POST", headers, body: stream, duplex: "half" } as RequestInit), {}, ticking());
+    return { release, response };
+  };
   const access = await createTestAccess(NOW);
   const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
-  const decide = async (gateId: string) => {
-    const response = await route(new Request("http://127.0.0.1/v1/approve", {
-      method: "POST",
-      headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
-      body: JSON.stringify({ decision: "approve", gateId }),
-    }), env, deps(db));
-    assert.equal(response.status, 201);
-    return (await response.json() as { approvalId: string }).approvalId;
-  };
+  const approve = async (body: Record<string, unknown>) => route(new Request("http://127.0.0.1/v1/approve", {
+    method: "POST",
+    headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
+    body: JSON.stringify({ decision: "approve", ...body }),
+  }), env, ticking());
   assert.equal((await post("/v1/muse/signals", { id: "sig-late", title: "Signal", body: "Signal" })).status, 201);
   assert.equal((await post("/v1/muse/problems", { id: "prob-late", signalId: "sig-late", statement: "Problem" })).status, 201);
 
@@ -205,20 +216,42 @@ test("an approval cannot cover a draft or gate created after it", async () => {
   assert.equal(early.status, 409);
   assert.equal((await early.json() as { error: string }).error, "gate_draft_missing");
 
-  // An approval issued before its gate existed does not cover that gate.
-  const preApproved = await decide("gate-late");
-  assert.equal((await post("/v1/muse/drafts", { id: "draft-late", problemId: "prob-late", body: "Chosen after approval" })).status, 201);
-  assert.equal((await post("/v1/muse/gates", { id: "gate-late", draftId: "draft-late", checks: [] })).status, 201);
-  const late = await post("/v1/muse/receipts", { id: "receipt-late", draftId: "draft-late", gateId: "gate-late", approvalId: preApproved });
-  assert.equal(late.status, 409);
-  assert.equal((await late.json() as { error: string }).error, "receipt_order_invalid");
+  // The held-open attack: draft and gate requests start before Mage approves and
+  // stay open, so they would be stamped before the approval.
+  const lateDraft = held("/v1/muse/drafts", { id: "draft-late", problemId: "prob-late", body: "Chosen after approval" });
+  const lateGate = held("/v1/muse/gates", { id: "gate-late", draftId: "draft-late", checks: [] });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const early1 = await approve({ draftId: "draft-late", gateId: "gate-late" });
+  assert.equal(early1.status, 409);
+  assert.equal((await early1.json() as { error: string }).error, "approval_gate_missing");
+  lateDraft.release();
+  assert.equal((await lateDraft.response).status, 201);
+  lateGate.release();
+  assert.equal((await lateGate.response).status, 201);
+  assert.equal(await db.get("SELECT id FROM approvals"), null);
+  const forged = await post("/v1/muse/receipts", { id: "receipt-forged", draftId: "draft-late", gateId: "gate-late", approvalId: "apr_none" });
+  assert.equal(forged.status, 409);
   assert.equal(await db.get("SELECT id FROM receipts"), null);
 
-  const approvedAfter = await route(new Request("http://127.0.0.1/v1/approve", {
-    method: "POST",
-    headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
-    body: JSON.stringify({ decision: "approve", gateId: "gate-late" }),
-  }), env, ticking());
+  // An approval row that does not carry the stored hashes is not a receipt basis,
+  // whatever its timestamp says.
+  await db.run("INSERT INTO approvals (id, gate_id, decision, actor, note, created_at) VALUES ('apr_legacy', 'gate-late', 'approve', ?1, '', ?2)", [MAGE, new Date(NOW.getTime() + 999999).toISOString()]);
+  const legacy = await post("/v1/muse/receipts", { id: "receipt-legacy", draftId: "draft-late", gateId: "gate-late", approvalId: "apr_legacy" });
+  assert.equal(legacy.status, 409);
+  assert.equal((await legacy.json() as { error: string }).error, "receipt_chain_mismatch");
+
+  // Approval must name the draft, and the draft must be the gate's.
+  assert.equal((await approve({ gateId: "gate-late" })).status, 409);
+  assert.equal((await post("/v1/muse/drafts", { id: "draft-other", problemId: "prob-late", body: "Another" })).status, 201);
+  const wrongDraft = await approve({ draftId: "draft-other", gateId: "gate-late" });
+  assert.equal(wrongDraft.status, 409);
+  assert.equal((await wrongDraft.json() as { error: string }).error, "approval_draft_mismatch");
+
+  // Approving the stored draft and gate works, and drafts and gates stay immutable.
+  const approvedAfter = await approve({ draftId: "draft-late", gateId: "gate-late" });
+  assert.equal(approvedAfter.status, 201);
   const approvalId = (await approvedAfter.json() as { approvalId: string }).approvalId;
+  await assert.rejects(db.run("UPDATE drafts SET body = 'swapped' WHERE id = 'draft-late'"));
+  await assert.rejects(db.run("DELETE FROM gates WHERE id = 'gate-late'"));
   assert.equal((await post("/v1/muse/receipts", { id: "receipt-ok", draftId: "draft-late", gateId: "gate-late", approvalId })).status, 201);
 });

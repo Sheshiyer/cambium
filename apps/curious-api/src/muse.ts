@@ -1,21 +1,14 @@
 import type { CuriousDb } from "./db.ts";
 import { json, sha256Hex } from "./http.ts";
+import { canonical, draftAndGateHashes } from "./muse-binding.ts";
 import { hasScope, type Principal } from "./tokens.ts";
 
 export const THALIA_AGENT = "thalia";
 
-export function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map((item) => canonical(item)).join(",")}]`;
-  if (value && typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>).sort(([left], [right]) => left.localeCompare(right));
-    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonical(item)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
+export { canonical };
 
 export async function chainHashes(draftBody: string, gate: unknown, approval: unknown): Promise<{ draftHash: string; gateHash: string; approvalHash: string; receiptHash: string }> {
-  const draftHash = await sha256Hex(draftBody);
-  const gateHash = await sha256Hex(canonical(gate) + draftHash);
+  const { draftHash, gateHash } = await draftAndGateHashes(draftBody, gate as { id: string; draftId: string; checks: unknown });
   const approvalHash = await sha256Hex(canonical(approval));
   const receiptHash = await sha256Hex(draftHash + gateHash + approvalHash);
   return { draftHash, gateHash, approvalHash, receiptHash };
@@ -71,18 +64,20 @@ export async function handleMuse(request: Request, db: CuriousDb, principal: Pri
     // Check write access before any lookup so a denied caller cannot probe ids.
     const denied = readOnly(principal, request.method) ?? (hasScope(principal, "muse:write") ? null : json(403, { ok: false, error: "denied" }));
     if (denied) return denied;
-    const draft = await db.get<{ body: string; created_at: string }>("SELECT body, created_at FROM drafts WHERE id = ?1", [payload.draftId]);
-    const gate = await db.get<{ id: string; draft_id: string; checks: string; created_at: string }>("SELECT id, draft_id, checks, created_at FROM gates WHERE id = ?1", [payload.gateId]);
-    const approval = await db.get<{ id: string; decision: string; actor: string; gate_id: string | null; created_at: string }>("SELECT id, decision, actor, gate_id, created_at FROM approvals WHERE id = ?1", [payload.approvalId]);
+    const draft = await db.get<{ body: string }>("SELECT body FROM drafts WHERE id = ?1", [payload.draftId]);
+    const gate = await db.get<{ id: string; draft_id: string; checks: string }>("SELECT id, draft_id, checks FROM gates WHERE id = ?1", [payload.gateId]);
+    const approval = await db.get<{ id: string; decision: string; actor: string; gate_id: string | null; draft_id: string | null; draft_hash: string | null; gate_hash: string | null }>("SELECT id, decision, actor, gate_id, draft_id, draft_hash, gate_hash FROM approvals WHERE id = ?1", [payload.approvalId]);
     if (!draft || !gate || !approval) return json(409, { ok: false, error: "receipt_prerequisites_missing" });
     // A receipt binds one draft, its own gate, and Mage's approve decision for that gate.
-    if (gate.draft_id !== payload.draftId || approval.gate_id !== gate.id || approval.decision !== "approve") {
+    if (gate.draft_id !== payload.draftId || approval.gate_id !== gate.id || approval.draft_id !== gate.draft_id || approval.decision !== "approve") {
       return json(409, { ok: false, error: "receipt_chain_mismatch" });
     }
-    // Drafts and gates are insert-only; the approval must postdate the gate and
-    // the gate the draft, so no content can be chosen after Mage approved.
-    if (!(draft.created_at <= gate.created_at && gate.created_at <= approval.created_at)) {
-      return json(409, { ok: false, error: "receipt_order_invalid" });
+    // The approval carries the hashes of the stored draft and gate it covered
+    // when it was given. Timestamps are not evidence: a request can be held open
+    // after Mage approves and still carry an earlier time.
+    const bound = await draftAndGateHashes(draft.body, { id: gate.id, draftId: gate.draft_id, checks: JSON.parse(gate.checks) });
+    if (!approval.draft_hash || !approval.gate_hash || approval.draft_hash !== bound.draftHash || approval.gate_hash !== bound.gateHash) {
+      return json(409, { ok: false, error: "receipt_binding_mismatch" });
     }
     const hashes = await chainHashes(draft.body, { id: gate.id, draftId: gate.draft_id, checks: JSON.parse(gate.checks) }, { id: approval.id, decision: approval.decision, actor: approval.actor });
     const blocked = await insertRow(db, principal, request.method, "receipts", ["id", "gate_id", "approval_id", "draft_hash", "gate_hash", "approval_hash", "receipt_hash", "created_at"], [payload.id, payload.gateId, payload.approvalId, hashes.draftHash, hashes.gateHash, hashes.approvalHash, hashes.receiptHash, at]);

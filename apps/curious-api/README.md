@@ -30,7 +30,7 @@ D1 is the library record. `POST /v1/library/nodes`, `GET`, and `DELETE` plus `PO
 
 ## Muse
 
-Signals, problems, drafts, gates, receipts, ledger items, and digests have tables. Approval rows are written only by `POST /v1/approve`. `POST /v1/muse/approvals` is refused. Thalia is read-only even with `muse:write`.
+Signals, problems, drafts, gates, receipts, ledger items, and digests have tables. Approval rows are written only by `POST /v1/approve`. A decision on a gate must name `draftId` and `gateId`; both must already be stored and the gate must belong to that draft, otherwise the call answers 409. The approval keeps the hashes of that stored draft and gate, and a receipt is refused unless they still match. Drafts and gates are append-only. `POST /v1/muse/approvals` is refused. Thalia is read-only even with `muse:write`.
 
 Historical files under `pr-team/approvals` and `workspace/approvals` are imported as events with `authority` `none`. They are not inserted into the approvals table. `pr-team/ledger.md` is stored byte for byte and remains the record of truth. Parsed rows are a derived digest.
 
