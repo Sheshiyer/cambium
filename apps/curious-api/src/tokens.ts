@@ -2,6 +2,7 @@ import { writeAudit } from "./audit.ts";
 import type { Deps } from "./deps.ts";
 import type { CuriousDb } from "./db.ts";
 import { base64Url, json, sha256Hex } from "./http.ts";
+import { bindStoredGate } from "./muse-binding.ts";
 import { accessConfigured, verifyAccessJwt } from "./access.ts";
 import { ALETHEIOS_AGENT, DEFAULT_TTL_SECONDS, isGrantableScope, MAX_TTL_SECONDS, personalScopeAllowed, requestsPersonalScope, scopeAllows } from "./scopes.ts";
 
@@ -188,7 +189,7 @@ export async function handleApprove(db: CuriousDb, request: Request, env: { MAGE
     await writeAudit(db, { at, action: "deny", actor: "access", detail: { reason: "access_identity_rejected" } });
     return json(403, { ok: false, error: "access_identity_rejected" });
   }
-  let body: { decision?: unknown; note?: unknown; gateId?: unknown };
+  let body: { decision?: unknown; note?: unknown; gateId?: unknown; draftId?: unknown };
   try {
     body = await readJson(request) as typeof body;
   } catch {
@@ -197,11 +198,15 @@ export async function handleApprove(db: CuriousDb, request: Request, env: { MAGE
   if (body.decision !== "approve" && body.decision !== "reject") return json(400, { ok: false, error: "invalid_decision" });
   const note = typeof body.note === "string" ? body.note.slice(0, 500) : "";
   const gateId = typeof body.gateId === "string" ? body.gateId : null;
+  // A decision on a gate must name the stored draft and gate it covers. Both
+  // have to exist now, and their hashes are kept with the approval.
+  const binding = gateId === null ? null : await bindStoredGate(db, gateId, body.draftId);
+  if (binding && !binding.ok) return json(409, { ok: false, error: binding.error });
   const id = `apr_${base64Url(deps.randomBytes(9))}`;
   await db.batch([
     {
-      sql: "INSERT INTO approvals (id, gate_id, decision, actor, note, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-      params: [id, gateId, body.decision, env.MAGE_ACCESS_IDENTITY, note, at],
+      sql: "INSERT INTO approvals (id, gate_id, decision, actor, note, created_at, draft_id, draft_hash, gate_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+      params: [id, gateId, body.decision, env.MAGE_ACCESS_IDENTITY, note, at, binding?.draftId ?? null, binding?.draftHash ?? null, binding?.gateHash ?? null],
     },
     {
       sql: "INSERT INTO audit (at, action, actor, subject, detail) VALUES (?1, ?2, ?3, ?4, ?5)",
