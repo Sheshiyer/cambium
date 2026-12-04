@@ -143,3 +143,50 @@ test("extension sync pages changes and returns the cursor of the last visible ch
   assert.equal(idle.changes.length, 0);
   assert.equal(idle.cursor, second.cursor);
 });
+
+test("concurrent extension syncs on one record keep every accepted field", async () => {
+  const raw = await memoryDb();
+  // Hold the first two record reads until both requests have read, so both
+  // merge against the same stored revision before either writes.
+  let waiting: (() => void)[] = [];
+  let held = 0;
+  const db: typeof raw = {
+    ...raw,
+    async get<T>(sql: string, params?: unknown[]) {
+      const row = await raw.get<T>(sql, params);
+      if (sql.startsWith("SELECT data, fields, revision FROM field_sync_records") && held < 2) {
+        held += 1;
+        await new Promise<void>((resolve) => {
+          waiting.push(resolve);
+          if (waiting.length === 2) {
+            for (const release of waiting) release();
+            waiting = [];
+          }
+        });
+      }
+      return row;
+    },
+  };
+  const token = await fieldToken(raw, ["field:read", "field:write"]);
+  const headers = { authorization: `Bearer ${token}`, "x-curious-agent": "archivist", "content-type": "application/json" };
+  const key = JSON.stringify(["items", "race-item"]);
+  const sync = (id: string, patch: Record<string, unknown>) => route(new Request("http://127.0.0.1/api/library/sync", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ schema: "field-report-library-sync.v1", cursor: 0, operations: [{ id, key, patch, base: Object.fromEntries(Object.keys(patch).map((name) => [name, 0])) }] }),
+  }), {}, deps(db));
+  const [first, second] = await Promise.all([sync("op-title", { title: "Race title" }), sync("op-url", { url: "https://example.invalid/race" })]);
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  const receipts = [
+    ...(await first.json() as { receipts: { conflicts: Record<string, unknown>; record: { revision: number } }[] }).receipts,
+    ...(await second.json() as { receipts: { conflicts: Record<string, unknown>; record: { revision: number } }[] }).receipts,
+  ];
+  assert.deepEqual(receipts.map((receipt) => receipt.conflicts), [{}, {}]);
+  assert.deepEqual(receipts.map((receipt) => receipt.record.revision).sort(), [1, 2]);
+  const stored = await db.get<{ data: string; revision: number }>("SELECT data, revision FROM field_sync_records WHERE record_key = ?1", [key]);
+  assert.deepEqual(JSON.parse(stored?.data ?? "{}"), { title: "Race title", url: "https://example.invalid/race" });
+  assert.equal(stored?.revision, 2);
+  const changes = await db.all<{ record: string }>("SELECT record FROM field_sync_changes WHERE record_key = ?1 ORDER BY cursor", [key]);
+  assert.deepEqual(changes.map((row) => (JSON.parse(row.record) as { revision: number }).revision), [1, 2]);
+});

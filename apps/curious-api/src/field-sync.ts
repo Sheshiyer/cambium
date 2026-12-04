@@ -101,6 +101,8 @@ function sameJson(left: unknown, right: unknown): boolean {
   return JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
 }
 
+const SYNC_WRITE_ATTEMPTS = 5;
+
 export async function syncExtensionPayload(db: CuriousDb, principal: Principal, message: { cursor?: unknown; operations?: unknown }, now: Date): Promise<Response> {
   if (typeof message.cursor !== "number" || !Number.isSafeInteger(message.cursor) || message.cursor < 0) return json(400, { ok: false, error: "invalid_cursor" });
   if (!Array.isArray(message.operations)) return json(400, { ok: false, error: "invalid_operations" });
@@ -127,41 +129,68 @@ export async function syncExtensionPayload(db: CuriousDb, principal: Principal, 
   }
   const receipts = [];
   for (const op of operations) {
-    const stored = await db.get<{ data: string; fields: string; revision: number }>("SELECT data, fields, revision FROM field_sync_records WHERE record_key = ?1", [op.key]);
-    const current: ExtensionRecord | null = stored
-      ? { key: op.key, data: JSON.parse(stored.data) as Record<string, unknown>, fields: JSON.parse(stored.fields) as Record<string, number>, revision: stored.revision }
-      : null;
-    const data = { ...(current?.data ?? {}) };
-    const fields = { ...(current?.fields ?? {}) };
-    let revision = current?.revision ?? 0;
-    const conflicts: Record<string, { local: unknown; remote: unknown; revision: number }> = {};
-    let changed = false;
-    for (const [key, value] of Object.entries(op.patch)) {
-      const localRevision = fields[key] ?? 0;
-      if (localRevision !== (op.base[key] ?? 0) && !sameJson(data[key], value)) {
-        conflicts[key] = { local: value, remote: data[key] ?? null, revision: localRevision };
-        continue;
+    let receipt: { id: string; conflicts: Record<string, { local: unknown; remote: unknown; revision: number }>; record: ExtensionRecord } | null = null;
+    // Optimistic concurrency: merge against the stored revision, then write only
+    // if that revision is still current. The record and its change-log row are
+    // written in one batch (one D1 transaction). A lost race re-reads and re-merges.
+    for (let attempt = 0; attempt < SYNC_WRITE_ATTEMPTS && !receipt; attempt += 1) {
+      const stored = await db.get<{ data: string; fields: string; revision: number }>("SELECT data, fields, revision FROM field_sync_records WHERE record_key = ?1", [op.key]);
+      const current: ExtensionRecord | null = stored
+        ? { key: op.key, data: JSON.parse(stored.data) as Record<string, unknown>, fields: JSON.parse(stored.fields) as Record<string, number>, revision: stored.revision }
+        : null;
+      const data = { ...(current?.data ?? {}) };
+      const fields = { ...(current?.fields ?? {}) };
+      let revision = current?.revision ?? 0;
+      const conflicts: Record<string, { local: unknown; remote: unknown; revision: number }> = {};
+      let changed = false;
+      for (const [key, value] of Object.entries(op.patch)) {
+        const localRevision = fields[key] ?? 0;
+        if (localRevision !== (op.base[key] ?? 0) && !sameJson(data[key], value)) {
+          conflicts[key] = { local: value, remote: data[key] ?? null, revision: localRevision };
+          continue;
+        }
+        if (!sameJson(data[key], value)) {
+          if (value === null) delete data[key];
+          else data[key] = value;
+          changed = true;
+        }
       }
-      if (!sameJson(data[key], value)) {
-        if (value === null) delete data[key];
-        else data[key] = value;
-        changed = true;
+      if (changed) {
+        revision += 1;
+        for (const key of Object.keys(op.patch)) if (!(key in conflicts)) fields[key] = revision;
       }
-    }
-    if (changed) {
-      revision += 1;
-      for (const key of Object.keys(op.patch)) if (!(key in conflicts)) fields[key] = revision;
-    }
-    const record: ExtensionRecord = { key: op.key, data, fields, revision };
-    if (changed) {
+      const record: ExtensionRecord = { key: op.key, data, fields, revision };
+      if (!changed) {
+        receipt = { id: op.id, conflicts, record };
+        break;
+      }
       const at = now.toISOString();
-      await db.run(
-        "INSERT INTO field_sync_records (record_key, data, fields, revision, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(record_key) DO UPDATE SET data = excluded.data, fields = excluded.fields, revision = excluded.revision, updated_at = excluded.updated_at",
-        [record.key, JSON.stringify(record.data), JSON.stringify(record.fields), record.revision, at],
+      const dataJson = JSON.stringify(record.data);
+      const fieldsJson = JSON.stringify(record.fields);
+      const recordJson = JSON.stringify(record);
+      await db.batch([
+        current
+          ? {
+            sql: "UPDATE field_sync_records SET data = ?1, fields = ?2, revision = ?3, updated_at = ?4 WHERE record_key = ?5 AND revision = ?6",
+            params: [dataJson, fieldsJson, record.revision, at, record.key, current.revision],
+          }
+          : {
+            sql: "INSERT INTO field_sync_records (record_key, data, fields, revision, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(record_key) DO NOTHING",
+            params: [record.key, dataJson, fieldsJson, record.revision, at],
+          },
+        {
+          sql: "INSERT INTO field_sync_changes (record_key, record) SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM field_sync_records WHERE record_key = ?1 AND revision = ?3 AND data = ?4 AND fields = ?5) AND NOT EXISTS (SELECT 1 FROM field_sync_changes WHERE record_key = ?1 AND record = ?2)",
+          params: [record.key, recordJson, record.revision, dataJson, fieldsJson],
+        },
+      ]);
+      const won = await db.get<{ revision: number }>(
+        "SELECT revision FROM field_sync_records WHERE record_key = ?1 AND revision = ?2 AND data = ?3 AND fields = ?4",
+        [record.key, record.revision, dataJson, fieldsJson],
       );
-      await db.run("INSERT INTO field_sync_changes (record_key, record) VALUES (?1, ?2)", [record.key, JSON.stringify(record)]);
+      if (won) receipt = { id: op.id, conflicts, record };
     }
-    receipts.push({ id: op.id, conflicts, record });
+    if (!receipt) return json(409, { ok: false, error: "sync_contention", operation: op.id });
+    receipts.push(receipt);
   }
   const page = await db.all<{ cursor: number; record: string }>(
     "SELECT cursor, record FROM field_sync_changes WHERE cursor > ?1 ORDER BY cursor LIMIT 51",
