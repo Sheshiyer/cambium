@@ -169,10 +169,12 @@ export async function syncExtensionPayload(db: CuriousDb, principal: Principal, 
   );
   const hasMore = page.length > 50;
   const visible = hasMore ? page.slice(0, 50) : page;
-  const latest = await db.get<{ cursor: number }>("SELECT MAX(cursor) AS cursor FROM field_sync_changes");
+  // Advance only past the changes actually returned, so a client that follows
+  // hasMore never skips the rows after the first page.
+  const nextCursor = visible.length > 0 ? visible[visible.length - 1].cursor : message.cursor;
   return json(200, {
     schema: "field-report-library-sync.v1",
-    cursor: latest?.cursor ?? message.cursor,
+    cursor: nextCursor,
     hasMore,
     receipts,
     changes: visible.map((row) => ({ record: JSON.parse(row.record) as ExtensionRecord })),

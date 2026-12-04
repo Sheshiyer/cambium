@@ -116,3 +116,30 @@ test("extension sync uses schema, cursor, operations, receipts, and changes", as
   assert.equal(denied.status, 400);
   assert.equal((await denied.json() as { error: string }).error, "forbidden_field");
 });
+
+test("extension sync pages changes and returns the cursor of the last visible change", async () => {
+  const db = await memoryDb();
+  const token = await fieldToken(db, ["field:read", "field:write"]);
+  const headers = { authorization: `Bearer ${token}`, "x-curious-agent": "archivist", "content-type": "application/json" };
+  const keys = Array.from({ length: 55 }, (_, index) => JSON.stringify(["items", `page-item-${index}`]));
+  const sync = async (cursor: number, operations: unknown[]) => {
+    const response = await route(new Request("http://127.0.0.1/api/library/sync", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ schema: "field-report-library-sync.v1", cursor, operations }),
+    }), {}, deps(db));
+    assert.equal(response.status, 200);
+    return await response.json() as { cursor: number; hasMore: boolean; changes: { record: { key: string } }[] };
+  };
+  const first = await sync(0, keys.map((key, index) => ({ id: `op-page-${index}`, key, patch: { title: `Item ${index}` }, base: { title: 0 } })));
+  assert.equal(first.hasMore, true);
+  assert.equal(first.changes.length, 50);
+  const second = await sync(first.cursor, []);
+  assert.equal(second.hasMore, false);
+  assert.equal(second.changes.length, 5);
+  const seen = [...first.changes, ...second.changes].map((change) => change.record.key);
+  assert.deepEqual(seen.sort(), [...keys].sort());
+  const idle = await sync(second.cursor, []);
+  assert.equal(idle.changes.length, 0);
+  assert.equal(idle.cursor, second.cursor);
+});
