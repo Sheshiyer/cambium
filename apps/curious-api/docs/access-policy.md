@@ -21,6 +21,6 @@ One identity: the runtime value of `MAGE_ACCESS_IDENTITY`. The value is not stor
 - A service token
 - Any scope named `approve`. The token catalog has no such scope
 
-The Worker also refuses the route when `Authorization` is present, when `MAGE_ACCESS_IDENTITY` or `CURIOUS_ACCESS_HMAC_KEY` is unset, or when the Access-shaped JWT does not verify. Those environment names are placeholders. Signature material is not committed.
+The Worker also refuses the route when `Authorization` is present, when `MAGE_ACCESS_IDENTITY` is unset, when `ACCESS_TEAM_DOMAIN` or the audience is unset or still a placeholder, or when the `Cf-Access-Jwt-Assertion` JWT does not verify. Verification follows Cloudflare Access: RS256 against the team's public keys at `https://<ACCESS_TEAM_DOMAIN>/cdn-cgi/access/certs`, with `exp` and `nbf` checked, `iss` equal to `https://<ACCESS_TEAM_DOMAIN>`, and the configured audience present in `aud` (string or array). Signature material is not committed.
 
-`ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are placeholders in `wrangler.jsonc`. TODO: Mage fills both at deploy. This draft does not call the Access API, and a value that starts with `placeholder-` is not treated as a real team domain or audience. `CURIOUS_ACCESS_AUD`, when set to a non-placeholder value, must match the JWT `aud` claim. No real audience is committed here.
+`ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are placeholders in `wrangler.jsonc`. TODO: Mage fills both at deploy. This draft does not call the Access API, and a value that starts with `placeholder-` is not treated as a real team domain or audience. `ACCESS_AUD` (or `CURIOUS_ACCESS_AUD` when `ACCESS_AUD` is unset) may hold comma-separated audiences; one must appear in the JWT `aud` claim. No real audience is committed here.

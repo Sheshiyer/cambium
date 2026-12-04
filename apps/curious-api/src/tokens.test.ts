@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { signAccessJwt } from "./access.ts";
 import type { Deps } from "./deps.ts";
 import { route, type WorkerEnv } from "./router.ts";
 import { DEFAULT_TTL_SECONDS, MAX_TTL_SECONDS, PERSONAL_SCOPE_AGENTS, SCOPE_CATALOG } from "./scopes.ts";
+import { createTestAccess } from "./testing/access-keys.ts";
 import { memoryDb } from "./testing/memory-db.ts";
 import { installIssuerCredential } from "./tokens.ts";
 
 const NOW = new Date("2026-11-17T00:00:00.000Z");
 const ISSUER = "issuer-token-under-test";
-const HMAC = "ephemeral-access-hmac-under-test";
 const MAGE = "mage@example.invalid";
 
 function deps(db: Awaited<ReturnType<typeof memoryDb>>, now = NOW): Deps {
@@ -81,8 +80,9 @@ test("no bearer token can approve, and Mage's Access identity can", async () => 
   const db = await memoryDb();
   const created = await issued(db, { agent: "scribe", scopes: ["library:read"] });
   const createdBody = await created.json() as { token: string };
-  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, CURIOUS_ACCESS_HMAC_KEY: HMAC };
-  const jwt = await signAccessJwt({ email: MAGE }, HMAC);
+  const access = await createTestAccess(NOW);
+  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
+  const jwt = await access.sign({ email: MAGE });
   const bearer = await route(new Request("http://127.0.0.1/v1/approve", {
     method: "POST",
     headers: {
@@ -149,4 +149,38 @@ test("the deploy-time CURIOUS_ISSUER_TOKEN secret can issue tokens without a D1 
     body: JSON.stringify({ agent: "scribe", scopes: ["library:read"] }),
   }), {}, deps(db, later));
   assert.equal(missing.status, 401);
+});
+
+test("approve verifies the Access assertion with RS256, exp, nbf, iss, and aud, and fails closed when unconfigured", async () => {
+  const db = await memoryDb();
+  const access = await createTestAccess(NOW);
+  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
+  const approve = async (assertion: string, withEnv: WorkerEnv = env) => route(new Request("http://127.0.0.1/v1/approve", {
+    method: "POST",
+    headers: { "cf-access-jwt-assertion": assertion, "content-type": "application/json" },
+    body: JSON.stringify({ decision: "approve" }),
+  }), withEnv, deps(db));
+  const rejected = async (assertion: string, withEnv: WorkerEnv = env) => {
+    const response = await approve(assertion, withEnv);
+    assert.equal(response.status, 403);
+  };
+  const nowSec = Math.floor(NOW.getTime() / 1000);
+  await rejected(await access.sign({ email: MAGE, exp: nowSec - 1 }));
+  await rejected(await access.sign({ email: MAGE, nbf: nowSec + 600 }));
+  await rejected(await access.sign({ email: MAGE, iss: "https://other-team.cloudflareaccess.com" }));
+  await rejected(await access.sign({ email: MAGE, aud: ["another-aud"] }));
+  await rejected(await access.sign({ email: "someone@example.invalid" }));
+  await rejected(await access.sign({ email: MAGE }, { kid: "unknown-kid" }));
+  await rejected(await access.sign({ email: MAGE }, { alg: "HS256" }));
+  // A new key set replaces the old one: a token signed by the replaced key no longer verifies.
+  const rotated = await createTestAccess(NOW);
+  await rejected(await access.sign({ email: MAGE }));
+  const good = await rotated.sign({ email: MAGE.toUpperCase(), aud: "curious-test-aud" });
+  await rejected(good.replace(/\.[^.]+$/, ".AAAA"));
+  assert.equal((await approve(good)).status, 201);
+  const valid = await rotated.sign({ email: MAGE });
+  await rejected(valid, { MAGE_ACCESS_IDENTITY: MAGE });
+  await rejected(valid, { MAGE_ACCESS_IDENTITY: MAGE, ACCESS_TEAM_DOMAIN: "placeholder-access-team-domain", ACCESS_AUD: "placeholder-access-aud" });
+  const approvals = await db.all<{ actor: string }>("SELECT actor FROM approvals");
+  assert.equal(approvals.length, 1);
 });

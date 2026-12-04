@@ -12,7 +12,6 @@ export interface WorkerEnv {
   CURIOUS_DB?: D1Like;
   CAMBIUM_QUESTS?: QuestsService;
   MAGE_ACCESS_IDENTITY?: string;
-  CURIOUS_ACCESS_HMAC_KEY?: string;
   CURIOUS_ACCESS_AUD?: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
