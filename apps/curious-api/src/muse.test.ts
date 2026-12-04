@@ -174,3 +174,51 @@ test("a receipt refuses a gate from another draft, an approval for another gate,
   const ok = await post("/v1/muse/receipts", { id: "r5", draftId: "draft-a", gateId: "gate-a", approvalId: approveA });
   assert.equal(ok.status, 201);
 });
+
+test("an approval cannot cover a draft or gate created after it", async () => {
+  const db = await memoryDb();
+  let clock = NOW.getTime();
+  const ticking = (): Deps => ({ ...deps(db), now: () => new Date((clock += 1000)) });
+  const token = await agentToken(db, "composer", ["muse:write", "muse:read"]);
+  const headers = { authorization: `Bearer ${token}`, "x-curious-agent": "composer", "content-type": "application/json" };
+  const post = async (pathName: string, body: unknown) => route(new Request(`http://127.0.0.1${pathName}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  }), {}, ticking());
+  const access = await createTestAccess(NOW);
+  const env: WorkerEnv = { MAGE_ACCESS_IDENTITY: MAGE, ...access.env };
+  const decide = async (gateId: string) => {
+    const response = await route(new Request("http://127.0.0.1/v1/approve", {
+      method: "POST",
+      headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
+      body: JSON.stringify({ decision: "approve", gateId }),
+    }), env, deps(db));
+    assert.equal(response.status, 201);
+    return (await response.json() as { approvalId: string }).approvalId;
+  };
+  assert.equal((await post("/v1/muse/signals", { id: "sig-late", title: "Signal", body: "Signal" })).status, 201);
+  assert.equal((await post("/v1/muse/problems", { id: "prob-late", signalId: "sig-late", statement: "Problem" })).status, 201);
+
+  // A gate cannot name a draft that does not exist yet.
+  const early = await post("/v1/muse/gates", { id: "gate-early", draftId: "draft-later", checks: [] });
+  assert.equal(early.status, 409);
+  assert.equal((await early.json() as { error: string }).error, "gate_draft_missing");
+
+  // An approval issued before its gate existed does not cover that gate.
+  const preApproved = await decide("gate-late");
+  assert.equal((await post("/v1/muse/drafts", { id: "draft-late", problemId: "prob-late", body: "Chosen after approval" })).status, 201);
+  assert.equal((await post("/v1/muse/gates", { id: "gate-late", draftId: "draft-late", checks: [] })).status, 201);
+  const late = await post("/v1/muse/receipts", { id: "receipt-late", draftId: "draft-late", gateId: "gate-late", approvalId: preApproved });
+  assert.equal(late.status, 409);
+  assert.equal((await late.json() as { error: string }).error, "receipt_order_invalid");
+  assert.equal(await db.get("SELECT id FROM receipts"), null);
+
+  const approvedAfter = await route(new Request("http://127.0.0.1/v1/approve", {
+    method: "POST",
+    headers: { "cf-access-jwt-assertion": await access.sign({ email: MAGE }), "content-type": "application/json" },
+    body: JSON.stringify({ decision: "approve", gateId: "gate-late" }),
+  }), env, ticking());
+  const approvalId = (await approvedAfter.json() as { approvalId: string }).approvalId;
+  assert.equal((await post("/v1/muse/receipts", { id: "receipt-ok", draftId: "draft-late", gateId: "gate-late", approvalId })).status, 201);
+});

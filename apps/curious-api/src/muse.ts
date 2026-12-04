@@ -59,6 +59,11 @@ export async function handleMuse(request: Request, db: CuriousDb, principal: Pri
     return blocked ?? json(201, { ok: true, id: payload.id });
   }
   if (url.pathname === "/v1/muse/gates") {
+    const denied = readOnly(principal, request.method) ?? (hasScope(principal, "muse:write") ? null : json(403, { ok: false, error: "denied" }));
+    if (denied) return denied;
+    // A gate may only name a draft that already exists, so Mage's later approval
+    // of that gate covers content that was there when it was approved.
+    if (!(await db.get<{ id: string }>("SELECT id FROM drafts WHERE id = ?1", [payload.draftId]))) return json(409, { ok: false, error: "gate_draft_missing" });
     const blocked = await insertRow(db, principal, request.method, "gates", ["id", "draft_id", "checks", "created_at"], [payload.id, payload.draftId, JSON.stringify(payload.checks ?? []), at]);
     return blocked ?? json(201, { ok: true, id: payload.id });
   }
@@ -66,13 +71,18 @@ export async function handleMuse(request: Request, db: CuriousDb, principal: Pri
     // Check write access before any lookup so a denied caller cannot probe ids.
     const denied = readOnly(principal, request.method) ?? (hasScope(principal, "muse:write") ? null : json(403, { ok: false, error: "denied" }));
     if (denied) return denied;
-    const draft = await db.get<{ body: string }>("SELECT body FROM drafts WHERE id = ?1", [payload.draftId]);
-    const gate = await db.get<{ id: string; draft_id: string; checks: string }>("SELECT id, draft_id, checks FROM gates WHERE id = ?1", [payload.gateId]);
-    const approval = await db.get<{ id: string; decision: string; actor: string; gate_id: string | null }>("SELECT id, decision, actor, gate_id FROM approvals WHERE id = ?1", [payload.approvalId]);
+    const draft = await db.get<{ body: string; created_at: string }>("SELECT body, created_at FROM drafts WHERE id = ?1", [payload.draftId]);
+    const gate = await db.get<{ id: string; draft_id: string; checks: string; created_at: string }>("SELECT id, draft_id, checks, created_at FROM gates WHERE id = ?1", [payload.gateId]);
+    const approval = await db.get<{ id: string; decision: string; actor: string; gate_id: string | null; created_at: string }>("SELECT id, decision, actor, gate_id, created_at FROM approvals WHERE id = ?1", [payload.approvalId]);
     if (!draft || !gate || !approval) return json(409, { ok: false, error: "receipt_prerequisites_missing" });
     // A receipt binds one draft, its own gate, and Mage's approve decision for that gate.
     if (gate.draft_id !== payload.draftId || approval.gate_id !== gate.id || approval.decision !== "approve") {
       return json(409, { ok: false, error: "receipt_chain_mismatch" });
+    }
+    // Drafts and gates are insert-only; the approval must postdate the gate and
+    // the gate the draft, so no content can be chosen after Mage approved.
+    if (!(draft.created_at <= gate.created_at && gate.created_at <= approval.created_at)) {
+      return json(409, { ok: false, error: "receipt_order_invalid" });
     }
     const hashes = await chainHashes(draft.body, { id: gate.id, draftId: gate.draft_id, checks: JSON.parse(gate.checks) }, { id: approval.id, decision: approval.decision, actor: approval.actor });
     const blocked = await insertRow(db, principal, request.method, "receipts", ["id", "gate_id", "approval_id", "draft_hash", "gate_hash", "approval_hash", "receipt_hash", "created_at"], [payload.id, payload.gateId, payload.approvalId, hashes.draftHash, hashes.gateHash, hashes.approvalHash, hashes.receiptHash, at]);
