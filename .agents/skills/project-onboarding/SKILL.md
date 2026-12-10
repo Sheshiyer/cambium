@@ -6,6 +6,9 @@ disable-model-invocation: true
 
 # Project onboarding
 
+On pickup or return, use [governor continuity](workflows/governor-continuity.md)
+with the selected project’s existing packet and owner receipts.
+
 Use `/project-onboarding <target>` in Cursor or Claude Code, or `$project-onboarding <target>` in Codex from the Cambium workspace. An explicit request to read and run this `SKILL.md` also works from another checkout. The same skill owns every client entry point. For an explicit `phases`, `waves`, `review-status`, `archive`, or `references` request, load [project entrypoints](workflows/project-entrypoints.md), resolve the one exact Thoughtseed project and run only the selected review. These targeted intents do not run the whole intake or grant effects. The existing `review` (default), `resume`, `roadmap`, `rails`, and `closeout` intents remain unchanged.
 
 1. **Observe the project.** Resolve the exact WorkObject, client account, side project or repo; an ambiguous client name needs an explicit selection. Read the owning repo instructions, `PROJECT.md`, ISA and scoped handoff. Inventory the primary GitHub planning repo, associated repos and branches, and local source pins. Compare the Cambium Workbench projection with the Thoughtseed Labs registry and the repository’s current evidence. Keep verified GitHub identity, candidate membership and runtime admission separate. Use `npm run project:onboard -- <target> --github --out <label>` from Cambium; supply `--root`, `--repo`, `--primary`, `--vault`, `--board` and `--source` as needed. Read only selected sources.
