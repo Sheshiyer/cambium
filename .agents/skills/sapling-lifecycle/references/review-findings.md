@@ -15,8 +15,8 @@ The catalog covers 21 named components across product evidence, intake/closeout,
 | The GTM SOP still names Superset; two delivery-registry notes use retired `te-*` aliases. | Keep historical bytes intact and resolve current execution through the owning host's `noesis-*` authority. |
 | GTM evaluator, learning and handoff compilers carry historical market/campaign/topic calibration. | Supply current product-specific inputs; do not transplant provider IDs, approval flags, targets or delivery routes. Pure compiler output is not evidence of a send. |
 | `cambium-social-thread` is grounded in a fixed Cambium/Temperance social source. | Other products use their own brand pack and generic case/search components. |
-| Existing `branch-loops:check` includes `--write`; the sync helper's check mode creates its destination directory. | Read helpers must choose a genuinely read-only path. Names alone do not establish write behavior. |
-| LumenBar's current local packet calls its film public while another ledger row says private, and calls its website both stale and updated. | Report conflict and inspect the owning source when needed. Do not change its scheduled launch under the Temperance request. |
+| Use `branch-loops:check` to inspect and `branch-loops:write` to export. The sync helper can create its destination directory. | Read helpers must choose a genuinely read-only path. Names alone do not establish write behavior. |
+| Hueman replaces the earlier name. Historical website, film and listing claims conflict. | Use the current Hueman packet and confirm each public claim with its owner before reuse. |
 | Temperance's earlier graph was rejected; a later handoff says one page-repository gap is stale. | Preserve the rejection and missing receipt. Re-observe each changed claim; do not relabel the old graph accepted. |
 
 ## Authority and duplication

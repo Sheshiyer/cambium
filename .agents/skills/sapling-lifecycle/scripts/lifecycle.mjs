@@ -105,7 +105,12 @@ export function lifecycle(operation, product, selection, options = {}) {
   if (!OPERATIONS.has(operation)) throw new Error('unknown lifecycle operation');
   if (typeof product !== 'string' || !/^(?:sapling:)?[a-z0-9][a-z0-9-]{0,63}$/.test(product)) throw new Error('product must be a safe slug or sapling identity');
   if (product === 'all' && !['review', 'status'].includes(operation)) throw new Error('all is supported only for review/status');
-  const slug = product.replace(/^sapling:/, '');
+  const supplied = product.replace(/^sapling:/, '');
+  const slug = ['hue-man', 'lumen-bar', 'lumenbar'].includes(supplied) ? 'hueman' : supplied;
+  // Resolve earlier names for lookup without changing receipt keys or replaying steps.
+  if (slug !== supplied && !['status', 'review', 'new'].includes(operation)) {
+    throw new Error('Use hueman for new work. Review earlier receipts under their original identity.');
+  }
   const root = resolve(options.sourceRoot || process.env.CAMBIUM_ROOT || DEFAULT_ROOT);
   const rootsFile = join(root, '.local/sapling-lifecycle/roots.json');
   if (existsSync(rootsFile)) {

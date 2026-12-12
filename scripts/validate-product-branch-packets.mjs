@@ -572,6 +572,9 @@ function validateRequiredBranches(schema, rows) {
     if (branch.identity_scope && row.identity_scope !== branch.identity_scope) {
       throw new Error(`index branch ${branch.product_id} has identity_scope ${row.identity_scope}, expected ${branch.identity_scope}`);
     }
+    if (branch.catalog_scope === 'evidence-only' && row.promotion_state !== 'proof-only') {
+      throw new Error(`index branch ${branch.product_id} requires an explicit catalog review before promotion`);
+    }
     if (row.packet !== branch.packet) {
       throw new Error(`index branch ${branch.product_id} points at ${row.packet}, expected ${branch.packet}`);
     }

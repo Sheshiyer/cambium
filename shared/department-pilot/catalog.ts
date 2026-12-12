@@ -40,7 +40,8 @@ export const DESK_SKILL_REFERENCES: Record<string, readonly (keyof typeof SKILL_
   '04-launch-lead': ['launch-strategy'],
 };
 export const PRODUCTS = [
-  { id: 'lumenbar', workObjectId: 'sapling:lumen-bar', label: 'LumenBar', sector: 'macOS display utility' },
+  // Keep the original receipt and KPI keys for historical readback.
+  { id: 'lumenbar', workObjectId: 'sapling:lumen-bar', label: 'Hueman', sector: 'macOS display utility' },
   { id: 'temperance', workObjectId: 'program:temperance-hermes', label: 'Temperance Engine', sector: 'Agent orchestration' },
 ] as const;
 /** These are provisional facet rules over existing lifecycle stage labels. */

@@ -54,9 +54,23 @@ function linkageInput(rootMap) {
   }
 }
 
+test('proof packets outside the action catalog require the exact reviewed identity and promotion state', async () => {
+  const { buildPortfolioMiniappLinkageReport } = await loadSubject()
+  const hueman = { productId: 'hueman', canonicalWorkId: 'sapling:hueman', branchKind: 'product', promotion: { state: 'proof-only' } }
+  const audit = (...extra) => buildPortfolioMiniappLinkageReport({ ...linkageInput(), branchStories: [...branchStories, ...extra] })
+  const report = audit(hueman)
+  assert.deepEqual(report.missionAdmission.evidenceOnlyPacketWorkIds, ['sapling:hueman'])
+  assert.deepEqual(report.missionAdmission.canonicalPacketWorkIds, ['sapling:fitcheck'])
+  assert.throws(() => audit(hueman, hueman), /canonical_work_id_duplicate/)
+  for (const change of [{ productId: 'other' }, { branchKind: 'client' }, { promotion: { state: 'supervised-branch' } }]) {
+    assert.throws(() => audit({ ...hueman, ...change }), /evidence_scope_mismatch/)
+  }
+  assert.deepEqual(audit({ ...hueman, canonicalWorkId: 'sapling:unknown' }).releaseBlockers, ['unknown-packet-work-id:sapling:unknown'])
+})
+
 test('only the exact frozen display selection is held without action admission', async () => {
   const { buildPortfolioMiniappLinkageReport } = await loadSubject()
-  const workIds = ['branch:codigo-olimpo', 'branch:codigo-olimpo-creator-platform', 'program:thoughtseed-organ-console']
+  const workIds = ['branch:codigo-olimpo', 'branch:codigo-olimpo-creator-platform', 'program:thoughtseed-organ-console', 'sapling:hueman']
   const rootMap = {
     schema: 'thoughtseed.portfolio-root-map.v1',
     portfolios: [{ portfolioId: 'thoughtseed', folderCount: 1, infrastructure: [],
@@ -462,6 +476,7 @@ test('repository audit composes real catalog, packet, mirror, pin, live, and off
   const report = JSON.parse(result.stdout)
   assert.equal(report.status, 'drift-observed')
   assert.equal(report.catalogVisibility.recordCount, 73)
+  assert.deepEqual(report.missionAdmission.evidenceOnlyPacketWorkIds, ['sapling:hueman', 'sapling:temperance'])
   assert.deepEqual(report.missionAdmission.canonicalPacketWorkIds, [
     'program:snow-gloves-os',
     'sapling:dlock',

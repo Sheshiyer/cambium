@@ -278,7 +278,7 @@ test('the exported catalog is deeply frozen', () => {
   }, /read only|Cannot assign/i);
 });
 
-test('finite display catalog renders exactly three proposal records without widening action authority', () => {
+test('finite display catalog renders the three programs and Hueman without widening action authority', () => {
   validatePortfolioDisplayCatalog(PORTFOLIO_DISPLAY_CATALOG);
   assert.equal(PORTFOLIO_DISPLAY_CATALOG.catalogDigest, PORTFOLIO_DISPLAY_CATALOG_DIGEST);
   assert.notEqual(PORTFOLIO_DISPLAY_CATALOG.catalogDigest, PORTFOLIO_CATALOG.catalogDigest);
@@ -289,10 +289,10 @@ test('finite display catalog renders exactly three proposal records without wide
     catalogDigest: PORTFOLIO_CATALOG.catalogDigest,
     admission: 'none',
   });
-  assert.equal(PORTFOLIO_DISPLAY_CATALOG.records.length, 76);
+  assert.equal(PORTFOLIO_DISPLAY_CATALOG.records.length, 77);
   assert.deepEqual(PORTFOLIO_DISPLAY_CATALOG.summary, {
-    total: 76,
-    saplings: 17,
+    total: 77,
+    saplings: 18,
     clientBranches: 43,
     internalPrograms: 16,
     classificationReview: 0,
@@ -340,6 +340,13 @@ test('finite display catalog renders exactly three proposal records without wide
         tenantIdentity: { status: 'not-applicable', tenantId: null },
         accountId: null,
       },
+      {
+        workId: 'sapling:hueman',
+        classification: 'sapling',
+        lifecycle: undefined,
+        tenantIdentity: { status: 'unresolved', tenantId: null },
+        accountId: null,
+      },
     ],
   );
 
@@ -347,7 +354,7 @@ test('finite display catalog renders exactly three proposal records without wide
   const viewer = portfolioDisplayCatalogForViewer(PORTFOLIO_DISPLAY_CATALOG, 'viewer');
   assert.equal(founder.detail, PORTFOLIO_DISPLAY_CATALOG);
   assert.equal(viewer.detail, null);
-  assert.equal(viewer.summary.total, 76);
+  assert.equal(viewer.summary.total, 77);
 
   const driftedAuthority = structuredClone(PORTFOLIO_DISPLAY_CATALOG) as Record<string, any>;
   driftedAuthority.actionAuthority.catalogDigest = `sha256:${'0'.repeat(64)}`;

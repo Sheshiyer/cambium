@@ -4,8 +4,8 @@
 
 - Schema: `cambium.temperance-flow-projection.v1`
 - Projection authority: `read_only`
-- Source-set digest: `sha256:13dad92b9825035ebc6061871ef99d27c23d280db97356f89ba0389c337f6245`
-- Flow digest: `sha256:a280be0d60a58d9cbcc7e6dc18623e831dfef4aa47392a00179bfe44a8bba758`
+- Source-set digest: `sha256:abe570c7bdd17888b1f7418ff6cbddb7759a8120b5d2771a92f6c5241c52d6a2`
+- Flow digest: `sha256:0cd48737f0b82bfc71aeb5e99d7ef762e22437e83d58dfdc3703d5c8b34db5f7`
 - Result: `blocked`
 - Command: `—`
 - Selected task: `—`
@@ -23,7 +23,7 @@
 | ISA | `ISA.md#frontmatter.task@sha256:90c1c52ae605489d9d34e8ddedbed9a9f7b745b6b7bf3f47cd52edeaae376fca` |
 | GSD state | `.planning/STATE.md#markdown.heading:Operator Next Step@sha256:eaa1557d42e18b09575ddc5f662894875162227f19673f284396937934bd7737` |
 | Active plan | `.planning/phases/05-ralph-and-temperance-flow-projection/05-03-PLAN.md#whole-file@sha256:7b2b8ea730319f0a0bf00a0e7142aba5c61d1aab848a8ea37564bec004f56d4c` |
-| Intent Graph | `docs/architecture/intent-graph.v1.json#cambium.intent-graph-projection.v1@sha256:edb371814fa32acbeac62b4bfc23ca0a8af65b76859f13f16f2bdc9b27ea21d4` |
+| Intent Graph | `docs/architecture/intent-graph.v1.json#cambium.intent-graph-projection.v1@sha256:df2a2474fc8af4d2a01dbe39adf7e266f34205edbcddd0bbc3c17d5965dc08c5` |
 | Supporting evidence | `.project/HANDOFF.md#markdown.heading:2026-08-19 Phase 5 decisions and reviewed planning checkpoint — review-fix iteration 3@sha256:16f7a9499b80fd70deef93870997270847600296208e7dfd24492050aec80710` |
 | Supporting evidence | `.planning/phases/05-ralph-and-temperance-flow-projection/05-01-SUMMARY.md#markdown.heading:Self-Check: PASSED@sha256:25f36a44be0521ae96aad2d9cc918ab9ffe7c88b588ee0fb411505e8784180db` |
 | Supporting evidence | `.planning/phases/05-ralph-and-temperance-flow-projection/05-03-SUMMARY.md#markdown.heading:Self-Check: PASSED@sha256:27343c0d8e4f6757f35dd803bb456638f3a894ec5ac5569863e37c53d7dae3f9` |

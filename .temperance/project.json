@@ -7,8 +7,7 @@
   "host_runtime": {
     "temperance_home": "~/.temperance_engine",
     "opencode": "~/.config/opencode",
-    "omniroute": "http://127.0.0.1:20128",
-    "proxy": "http://127.0.0.1:20129"
+    "omniroute": "https://omniroute.thoughtseed.space"
   },
   "active_planner": "gsd",
   "planner_note": "GSD ROADMAP is the active planning spine; ISA remains the acceptance authority.",
@@ -28,7 +27,13 @@
     "batch": "temperance-batch"
   },
   "planning": {
-    "github_project": null,
+    "github_project": {
+      "owner": "Sheshiyer",
+      "repo": "cambium",
+      "number": 14,
+      "url": "https://github.com/users/Sheshiyer/projects/14",
+      "title": "Cambium — Repository-First Portfolio & Relocation"
+    },
     "teamforge": {
       "project_id": null,
       "client_id": null
@@ -39,15 +44,18 @@
     }
   },
   "checks": {
-    "host_ready": true,
+    "host_ready": false,
     "has_planning": true,
     "has_isa": true,
     "has_codegraph": true,
-    "github_project": false
+    "github_project": true
   },
   "hands_init": {
-    "display": "cambium \u00b7 fabric",
+    "display": "cambium · fabric",
     "cloudflare_profile": "thoughtseed-labs",
     "aws_profile": null
-  }
+  },
+  "project_id": "cambium",
+  "repository_id": "github:Sheshiyer/cambium",
+  "enrollment_id": "enr-4993574397fe774f7997"
 }

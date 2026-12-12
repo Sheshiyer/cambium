@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto'
+import packetSchema from '../docs/plans/product-branches/schema.json' with { type: 'json' }
 import {
   PORTFOLIO_DISPLAY_PROPOSAL,
   PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS,
+  PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS,
   PORTFOLIO_DISPLAY_PROPOSAL_WORK_IDS,
   PORTFOLIO_DISPLAY_CATALOG_DIGEST,
 } from '../shared/portfolio-catalog-display-proposal.ts'
@@ -9,12 +11,13 @@ import { validatePortfolioCensusEvidence } from '../apps/portfolio-cartographer/
 
 // Exact already-reviewed display source, deliberately independent of action pins.
 // No caller-supplied proposal IDs, schema or digest can extend this finite set.
-const REVIEWED_DISPLAY_SOURCE_SHA256 = 'b8ae97a3b8d4a2752a7c49c543d0dfc5b96554b5b333d88eb7a261d58fbc3541'
+const REVIEWED_DISPLAY_SOURCE_SHA256 = '255ac6eda088a33712a7bb97426bfa24b2b8c4c5aa21f46c95807cb0b95e9baf'
 
 function reviewedDisplayProposalWorkIds() {
   const digest = createHash('sha256').update(JSON.stringify({
     proposal: PORTFOLIO_DISPLAY_PROPOSAL,
     programs: PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS,
+    saplings: PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS,
     workIds: PORTFOLIO_DISPLAY_PROPOSAL_WORK_IDS,
     catalogDigest: PORTFOLIO_DISPLAY_CATALOG_DIGEST,
   })).digest('hex')
@@ -90,9 +93,10 @@ function normalizeCatalog(catalog) {
   }
 }
 
-function normalizeBranchStories(branchStories) {
+function normalizeBranchStories(branchStories, catalogWorkIds) {
   if (!Array.isArray(branchStories)) throw new Error('branch_stories_must_be_array')
   const canonicalPacketWorkIds = new Set()
+  const evidenceOnlyPacketWorkIds = new Set()
   const templatePacketIds = new Set()
   const packets = []
   for (const [index, story] of branchStories.entries()) {
@@ -103,7 +107,19 @@ function normalizeBranchStories(branchStories) {
       continue
     }
     const workId = parseWorkId(story.canonicalWorkId, `branch_story_${index}_canonical_work_id`).workId
-    if (canonicalPacketWorkIds.has(workId)) throw new Error(`branch_story_${index}_canonical_work_id_duplicate`)
+    if (canonicalPacketWorkIds.has(workId) || evidenceOnlyPacketWorkIds.has(workId)) {
+      throw new Error(`branch_story_${index}_canonical_work_id_duplicate`)
+    }
+    const evidence = packetSchema.required_branches.find(row =>
+      row.catalog_scope === 'evidence-only' && row.canonical_work_id === workId)
+    if (evidence) {
+      if (story.productId !== evidence.product_id || story.branchKind !== evidence.branch_kind ||
+          story.promotion?.state !== 'proof-only' || catalogWorkIds.has(workId)) {
+        throw new Error(`branch_story_${index}_evidence_scope_mismatch`)
+      }
+      evidenceOnlyPacketWorkIds.add(workId)
+      continue
+    }
     canonicalPacketWorkIds.add(workId)
     packets.push({
       workId,
@@ -114,6 +130,7 @@ function normalizeBranchStories(branchStories) {
   }
   return {
     canonicalPacketWorkIds: [...canonicalPacketWorkIds].sort(),
+    evidenceOnlyPacketWorkIds: [...evidenceOnlyPacketWorkIds].sort(),
     templatePacketIds: [...templatePacketIds].sort(),
     packets: packets.sort((left, right) => left.workId.localeCompare(right.workId)),
   }
@@ -334,7 +351,8 @@ export function buildPortfolioMiniappLinkageReport(input) {
   const displayProposalWorkIds = reviewedDisplayProposalWorkIds()
 
   const catalog = normalizeCatalog(input.catalog)
-  const branchStories = normalizeBranchStories(input.branchStories)
+  const catalogWorkIdSet = new Set(catalog.workIds)
+  const branchStories = normalizeBranchStories(input.branchStories, catalogWorkIdSet)
   const mirrors = normalizeMirrors(input.mirrors)
   const pins = normalizePins(input.pins)
   const vaultRegistry = normalizeVaultRegistry(input.vaultRegistry)
@@ -342,7 +360,6 @@ export function buildPortfolioMiniappLinkageReport(input) {
   const rootMap = normalizeRootMap(input.rootMap, input.observedFolders)
   const organPlan = normalizeOrganPlan(input.organPlan)
 
-  const catalogWorkIdSet = new Set(catalog.workIds)
   const catalogWorkIdsWithoutPackets = catalog.workIds.filter(
     (workId) => !branchStories.canonicalPacketWorkIds.includes(workId),
   )
@@ -469,6 +486,7 @@ export function buildPortfolioMiniappLinkageReport(input) {
       authorityBoundary: 'catalog-visibility-does-not-grant-operational-admission',
       policy: 'explicit-packet-and-goal-graph-admission-only',
       canonicalPacketWorkIds: [...branchStories.canonicalPacketWorkIds],
+      evidenceOnlyPacketWorkIds: branchStories.evidenceOnlyPacketWorkIds,
       templatePacketIds: [...branchStories.templatePacketIds],
       catalogWorkIdsWithoutPackets,
       packetWorkIdsMissingFromCatalog,

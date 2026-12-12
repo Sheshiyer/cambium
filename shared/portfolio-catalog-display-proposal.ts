@@ -1,9 +1,16 @@
 // Browser-safe, finite proposal inventory for the Portfolio Cartographer.
 //
-// This is intentionally separate from portfolio-catalog-authority.ts. The
-// reviewed 73-record catalog remains the only action authority; these three
-// records are source-backed display/proposal material and carry no tenant,
-// runtime, approval, or action admission.
+// This is intentionally separate from portfolio-catalog-authority.ts.
+// The reviewed 73 records own actions. The three registry programs and
+// separate Hueman packet below carry display evidence only.
+
+export const PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS = [
+  [
+    'sapling:hueman', 'Hueman', 'proof-only', 'unresolved', null,
+    ['repo:Sheshiyer/hueman', 'cambium:docs/plans/product-branches/hueman.md'],
+    [], [['hue-man', 'product-spelling'], ['LumenBar', 'previous-name'], ['lumen-bar', 'previous-slug']],
+  ],
+] as const;
 
 export type PortfolioDisplayProposalProgram = readonly [
   workId: 'branch:codigo-olimpo' | 'branch:codigo-olimpo-creator-platform' | 'program:thoughtseed-organ-console',
@@ -23,11 +30,11 @@ export const PORTFOLIO_DISPLAY_PROPOSAL_SELECTION_SHA256 =
 export const PORTFOLIO_DISPLAY_SELECTION_DIGEST =
   `sha256:${PORTFOLIO_DISPLAY_PROPOSAL_SELECTION_SHA256}` as const;
 
-// Canonical digest of the 73 reviewed records plus this exact three-record
+// Canonical digest of the 73 reviewed records plus this exact four-record
 // display selection. It is a presentation pin only and is deliberately not
 // accepted by action validators.
 export const PORTFOLIO_DISPLAY_CATALOG_DIGEST =
-  'sha256:244df7a3e4197f4f252ed021cc9d3b9815a523395ab788bfd5673b4d5d9291e5' as const;
+  'sha256:a014c6e8ec00aa39207ed593c6a6f6227681fc664e98e9c0ddde97e9625633a9' as const;
 
 export const PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS = [
   [
@@ -76,7 +83,7 @@ export const PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS = [
 ] as const satisfies readonly PortfolioDisplayProposalProgram[];
 
 export const PORTFOLIO_DISPLAY_PROPOSAL_WORK_IDS = Object.freeze(
-  PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS.map(([workId]) => workId).sort(),
+  [...PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS, ...PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS].map(([workId]) => workId).sort(),
 );
 
 export const PORTFOLIO_DISPLAY_PROPOSAL = Object.freeze({
@@ -91,13 +98,20 @@ export const PORTFOLIO_DISPLAY_PROPOSAL = Object.freeze({
     classificationDigest: '08bdef05f45f948cfee07da2b64982a7f76487cee609ac900a3a6e485db24757',
   },
   selectionDigest: PORTFOLIO_DISPLAY_SELECTION_DIGEST,
-  intendedDisplayCount: 76,
+  // The existing selection digest applies only to the vault programs.
+  saplingSource: {
+    workId: 'sapling:hueman',
+    repository: 'Sheshiyer/hueman',
+    revision: 'e7afc3e4d217e1907238d5291bfe772b4336ffe0',
+    path: '.planning/STATE.md',
+  },
+  intendedDisplayCount: 77,
   pendingDeltaReceipt: 'CATALOG-CURRENT-SOURCE-DELTA.json',
 } as const);
 
 export const PORTFOLIO_DISPLAY_CATALOG_COUNTS = Object.freeze({
-  total: 76,
-  saplings: 17,
+  total: 77,
+  saplings: 18,
   clientBranches: 43,
   internalPrograms: 16,
   classificationReview: 0,

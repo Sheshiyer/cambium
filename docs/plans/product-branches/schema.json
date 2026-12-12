@@ -271,6 +271,22 @@
    "packet": "dlock.md"
   },
   {
+   "product_id": "hueman",
+   "canonical_work_id": "sapling:hueman",
+   "identity_scope": "canonical-work-object",
+   "catalog_scope": "evidence-only",
+   "branch_kind": "product",
+   "packet": "hueman.md"
+  },
+  {
+   "product_id": "temperance",
+   "canonical_work_id": "sapling:temperance",
+   "identity_scope": "canonical-work-object",
+   "catalog_scope": "evidence-only",
+   "branch_kind": "product",
+   "packet": "temperance.md"
+  },
+  {
    "product_id": "client-delivery",
    "canonical_work_id": "none",
    "identity_scope": "template",

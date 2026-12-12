@@ -17,6 +17,8 @@ test('reuses org roles and preserves identities, containment and product isolati
   const a = input(); a.graph.nodes.push(node('child', 'sapling:lumen-bar', '', 'one'));
   const before = JSON.stringify(a); const p = compileDepartmentPilot(a);
   assert.equal(JSON.stringify(a), before);
+  assert.equal(p.products[0].label, 'Hueman');
+  assert.deepEqual(p.products[0].nodes[0].kpiIds, ['lumenbar:growth:evidence-v1']);
   assert.deepEqual(p.products[0].nodes.map(n => n.nodeId), ['child', 'one']);
   assert.equal(p.products[0].nodes[0].parentNodeId, 'one');
   assert.equal(p.products[0].nodes[0].binding?.departmentId, 'growth');

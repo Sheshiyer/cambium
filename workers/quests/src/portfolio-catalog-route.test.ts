@@ -163,8 +163,8 @@ async function requestPortfolio(userId: string) {
 test('Cambium founder route renders the finite proposal catalog while joins remain action-bound', async () => {
   const result = await requestPortfolio(FOUNDER_ID);
   assert.equal(result.response.status, 200);
-  assert.equal(result.json.portfolioCatalogSummary.total, 76);
-  assert.equal(result.json.portfolioCatalogSummary.saplings, 17);
+  assert.equal(result.json.portfolioCatalogSummary.total, 77);
+  assert.equal(result.json.portfolioCatalogSummary.saplings, 18);
   assert.equal(result.json.portfolioCatalogSummary.clientBranches, 43);
   assert.equal(result.json.portfolioCatalogSummary.internalPrograms, 16);
   assert.equal(result.json.portfolioCatalogSummary.classificationReview, 0);
@@ -174,7 +174,7 @@ test('Cambium founder route renders the finite proposal catalog while joins rema
   assert.equal(result.json.portfolioCatalogSummary.actionAdmission, 'none');
   assert.equal(result.json.portfolioCatalogSummary.actionCatalogDigest, 'sha256:b7393ed6ad4d05ec831fc105e9519c365bde036f7e29f9002b8a8abcff95170c');
   assert.equal(result.json.portfolioCatalog.status, 'render-and-proposal-only');
-  assert.equal(result.json.portfolioCatalog.records.length, 76);
+  assert.equal(result.json.portfolioCatalog.records.length, 77);
   assert.equal(result.json.portfolioCatalog.classificationReview.length, 0);
   assert.equal(result.json.portfolioCatalog.historicalProducts.length, 20);
   assert.equal(result.json.portfolioCatalog.operationalGaps.length, 49);
@@ -238,7 +238,7 @@ test('Cambium founder route renders the finite proposal catalog while joins rema
 test('allowlisted non-founder receives aggregate catalog proof but no identities or join detail', async () => {
   const result = await requestPortfolio(VIEWER_ID);
   assert.equal(result.response.status, 200);
-  assert.equal(result.json.portfolioCatalogSummary.total, 76);
+  assert.equal(result.json.portfolioCatalogSummary.total, 77);
   assert.match(result.json.portfolioCatalogSummary.catalogDigest, /^sha256:[0-9a-f]{64}$/);
   assert.equal(result.json.portfolioCatalogSummary.actionAdmission, 'none');
   assert.equal(result.json.portfolioCatalogSummary.actionCatalogDigest, 'sha256:b7393ed6ad4d05ec831fc105e9519c365bde036f7e29f9002b8a8abcff95170c');

@@ -11,6 +11,7 @@ import {
   PORTFOLIO_DISPLAY_CATALOG_COUNTS,
   PORTFOLIO_DISPLAY_PROPOSAL,
   PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS,
+  PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS,
 } from '../../../shared/portfolio-catalog-display-proposal.ts';
 
 import {
@@ -152,8 +153,8 @@ export interface PortfolioCatalogV1 {
 }
 
 export interface PortfolioDisplayCatalogSummary {
-  total: 76;
-  saplings: 17;
+  total: 77;
+  saplings: 18;
   clientBranches: 43;
   internalPrograms: 16;
   classificationReview: 0;
@@ -256,8 +257,8 @@ function compact<T extends Record<string, unknown>>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined)) as T;
 }
 
-function materializeRecords(): PortfolioCatalogRecord[] {
-  const saplings: PortfolioCatalogRecord[] = RAW_SAPLINGS.map((row) => {
+function materializeSaplingRows(rows: typeof RAW_SAPLINGS): PortfolioCatalogRecord[] {
+  return rows.map((row) => {
     const [workId, name, promotionState, tenantStatus, tenantId, provenance, linkedWorkIds = [], aliases = [], commercialReuse] = row;
     return compact({
       canonicalId: workId,
@@ -275,6 +276,10 @@ function materializeRecords(): PortfolioCatalogRecord[] {
       commercialReuse,
     });
   });
+}
+
+function materializeRecords(): PortfolioCatalogRecord[] {
+  const saplings = materializeSaplingRows(RAW_SAPLINGS);
   const programs = materializeProgramRows(RAW_PROGRAMS);
   return [...saplings, ...programs].sort((a, b) => a.workId.localeCompare(b.workId));
 }
@@ -624,6 +629,7 @@ function buildDisplayCatalog(): PortfolioDisplayCatalogV1 {
     summary: DISPLAY_SUMMARY,
     records: [
       ...PORTFOLIO_CATALOG.records,
+      ...materializeSaplingRows(PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS),
       ...materializeProgramRows(PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS),
     ].sort((a, b) => a.workId.localeCompare(b.workId)),
     historicalProducts: PORTFOLIO_CATALOG.historicalProducts,
@@ -668,7 +674,7 @@ export function validatePortfolioDisplayCatalog(catalog: unknown): asserts catal
   rejectForbiddenMaterial(catalog, 'displayCatalog');
 
   const records = catalog.records;
-  if (!Array.isArray(records) || records.length !== 76 || records.length > MAX_RECORDS) {
+  if (!Array.isArray(records) || records.length !== 77 || records.length > MAX_RECORDS) {
     fail('display catalog record count drifted');
   }
   records.forEach((record, index) => validateRecord(record as PortfolioCatalogRecord, index));
@@ -677,7 +683,7 @@ export function validatePortfolioDisplayCatalog(catalog: unknown): asserts catal
   const saplings = records.filter((record) => (record as PortfolioCatalogRecord).classification === 'sapling').length;
   const clients = records.filter((record) => (record as PortfolioCatalogRecord).classification === 'client-branch').length;
   const programs = records.filter((record) => (record as PortfolioCatalogRecord).classification === 'internal-program').length;
-  if (saplings !== 17 || clients !== 43 || programs !== 16) fail('display catalog classification counts drifted');
+  if (saplings !== 18 || clients !== 43 || programs !== 16) fail('display catalog classification counts drifted');
   if (canonicalJson(catalog.summary) !== canonicalJson(DISPLAY_SUMMARY)) fail('display catalog summary drifted');
 
   const actionRecords = new Map(PORTFOLIO_CATALOG.records.map((record) => [record.workId, record]));
@@ -687,7 +693,10 @@ export function validatePortfolioDisplayCatalog(catalog: unknown): asserts catal
       fail(`display catalog changed approved action record ${workId}`);
     }
   }
-  const expectedProposals = materializeProgramRows(PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS);
+  const expectedProposals = [
+    ...materializeSaplingRows(PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS),
+    ...materializeProgramRows(PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS),
+  ];
   const expectedProposalIds = new Set(expectedProposals.map((record) => record.workId));
   for (const expected of expectedProposals) {
     const displayRecord = records.find((record) => (record as PortfolioCatalogRecord).workId === expected.workId);

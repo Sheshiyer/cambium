@@ -28,7 +28,7 @@
     "intentGraph": {
       "path": "docs/architecture/intent-graph.v1.json",
       "schema": "cambium.intent-graph-projection.v1",
-      "digest": "sha256:edb371814fa32acbeac62b4bfc23ca0a8af65b76859f13f16f2bdc9b27ea21d4"
+      "digest": "sha256:df2a2474fc8af4d2a01dbe39adf7e266f34205edbcddd0bbc3c17d5965dc08c5"
     },
     "supporting": [
       {
@@ -120,6 +120,6 @@
     "receipt": "missing"
   },
   "stops": [],
-  "sourceSetDigest": "sha256:13dad92b9825035ebc6061871ef99d27c23d280db97356f89ba0389c337f6245",
-  "flowDigest": "sha256:a280be0d60a58d9cbcc7e6dc18623e831dfef4aa47392a00179bfe44a8bba758"
+  "sourceSetDigest": "sha256:abe570c7bdd17888b1f7418ff6cbddb7759a8120b5d2771a92f6c5241c52d6a2",
+  "flowDigest": "sha256:0cd48737f0b82bfc71aeb5e99d7ef762e22437e83d58dfdc3703d5c8b34db5f7"
 }

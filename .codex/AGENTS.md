@@ -12,6 +12,8 @@ This supplements the root `AGENTS.md` with a repo-local ECC baseline.
 
 Treat `.codex/config.toml` as the default ECC-safe baseline for work in this repository.
 The generated baseline enables GitHub, Context7, Exa, Memory, Playwright, and Sequential Thinking.
+The project adds the read-only `temperance-skills` tool `skills_route`.
+Use the root contract for the Codex reply and reconciliation commands.
 
 ## Multi-Agent Support
 

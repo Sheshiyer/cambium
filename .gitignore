@@ -31,6 +31,7 @@ motionsites-export/
 
 # machine-local Temperance runtime manifests (project.json is committed; these are not)
 .temperance/manifest.json
+.planning/NEXT-WAVE.json
 .temperance/goal.json
 
 # Local organ dispatch stubs (Hermes consume paths)
