@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v0.5
 milestone_name: Thoughtseed Labs Consolidation and Governed 9d9d Retirement
 status: Active
-stopped_at: Phase 10 plans written and held; Phase 9 Task 1 and authenticated inventory remain the operator next step
-last_updated: "2026-11-01T07:42:00.000Z"
-last_activity: 2026-11-01 — Phase 10 COPY/PARITY/RETIRE plans authored; no Cloudflare mutation
+stopped_at: Phase 9 plan ready; collector implementation and authenticated inventory remain
+last_updated: "2026-12-12T18:04:34Z"
+last_activity: 2026-12-12 — Corrected Phase 10 rollback ordering. Phase 9 remains first.
 progress:
   total_phases: 3
   completed_phases: 1
@@ -25,16 +25,15 @@ See: .planning/PROJECT.md (updated 2026-08-31)
 
 **Core value:** An operator action counts only when its durable task, lease,
 artifact, outcome, and readback agree.
-**Current focus:** Implement Phase 9 Task 1 inventory tooling and keep Phase 10
-held until a Phase 9 success receipt exists, while preserving verified
-Thoughtseed Labs production authority.
+**Current focus:** Review the reconciled source and implement the planned exact read-only `9d9d` inventory tooling while
+preserving verified Thoughtseed Labs production authority.
 
 ## Current Position
 
 Phase: 9 of 10 (Source Inventory and Classification)
 Plan: 09-01 executable plan present; Task 1 implementation and authenticated read checkpoint not executed
 Status: Active
-Last activity: 2026-11-01 — Phase 10 plans 10-01/10-02/10-03 written and held; INV-01/CLASS-01/COPY-01/PARITY-01/RETIRE-01 remain incomplete
+Last activity: 2026-12-12 — Plan 10-03 records the approved window before the retirement decision. All Phase 9 and Phase 10 requirements remain held.
 
 ## Accumulated Context
 
@@ -81,8 +80,8 @@ Last activity: 2026-11-01 — Phase 10 plans 10-01/10-02/10-03 written and held;
 
 ## Session Continuity
 
-Last session: 2026-11-01
-Stopped at: Phase 10 plans written and held; Phase 9 Task 1 and authenticated inventory remain
+Last session: 2026-12-12
+Stopped at: Phase 9 plan ready; collector implementation and authenticated inventory remain
 Resume file: .planning/STATE.md
 
 ## 2026-09-08 Saanmai census and local headers
@@ -97,4 +96,4 @@ GSD quick260908-lme completed source3fb58d3 and reviewed publication. Current ce
 
 ## Operator Next Step
 
-Review the local reconciliation and test evidence in `RECONCILIATION-2026-09-27.md`, then execute Task 1 in `09-01-PLAN.md` before the exact authenticated-read checkpoint. Phase 10 plans exist under `phases/10-allowlisted-reconciliation-and-retirement/` and remain held; do not restart Phase 9 planning, do not mark INV-01/CLASS-01/COPY-01/PARITY-01/RETIRE-01 complete from planning or synthetic tests alone, and do not run copy, parity, or retirement until a Phase 9 success receipt and the matching founder gates exist. No live inventory, source-object allowlist, transfer, deployment, or retirement was performed by this planning update.
+Review the local reconciliation and test evidence in `RECONCILIATION-2026-09-27.md`, then execute Task 1 in `09-01-PLAN.md` before the exact authenticated-read checkpoint. The plan now exists; do not restart phase planning or mark INV-01/CLASS-01 complete from synthetic tests. The collector/classifier has not been implemented by this reconciliation. No live inventory, source-object allowlist, transfer, deployment, or retirement was performed by reconciliation.

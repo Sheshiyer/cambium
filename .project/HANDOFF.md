@@ -1,8 +1,14 @@
+## Local cited-text integration — 26 October 2026
+
+Added provider-neutral Cortex text HTTP/CLI retrieval, optional separate wakeAsync textContext, and terminal receipt text projection through the existing admission-verifying Hermes reader. Company Hindsight/runtime configuration stays outside Cambium. Focused61 tests and direct client/CLI strict check pass. Full suite2484/2492 passed; stable audit rerun10/12 clears concurrent snapshot failures but retains two privacy scans against unrelated OpenAI compatibility files. Stale viewport proof and a Git promisor-fetch failure also remain outside this change. No full-repository green, remote deployment, native acceptance or production claim. See docs/memory/text-retrieval.md.
+
+## 2026-12-12 Phase 10 planning review · #419
+
+The held [Phase 10 packet](../.planning/phases/10-allowlisted-reconciliation-and-retirement/10-03-PLAN.md) covers COPY-01, PARITY-01 and RETIRE-01 for [#418](https://github.com/Sheshiyer/cambium/issues/418). Task 3 now records and verifies the approved window before Task 4 asks about retirement. A refusal preserves the record and skips Task 5. Phase 9 Task 1 remains first. Its placeholder cannot authorize inventory, copy, observation or retirement.
+
 ## Phase 10 GSD plans held — 1 November 2026
 
 Added held Phase 10 planning under `.planning/phases/10-allowlisted-reconciliation-and-retirement/` (`10-CONTEXT.md`, `10-RESEARCH.md`, `10-01` COPY-01, `10-02` PARITY-01, `10-03` RETIRE-01) and updated `.planning/ROADMAP.md` / `.planning/STATE.md`. Operator next step remains Phase 9 Task 1; INV-01/CLASS-01/COPY-01/PARITY-01/RETIRE-01 stay incomplete. No Cloudflare inventory, copy, parity observation, retirement, vault, registry, session, provider, or deployment mutation. Planning markdown only.
-
-# Project handoff
 
 ### 2026-11-01 Phase 10 planning packet — held execution
 
@@ -11,9 +17,7 @@ Added held Phase 10 planning under `.planning/phases/10-allowlisted-reconciliati
 - GitHub issues #416–#418 are roadmap mirrors only; this checkpoint does not close or comment on them. Supplemental Hermes remediation stays outside Phase 10.
 - No `npm test` gate claimed for planning-only docs. No Cloudflare write, deploy, DNS/Access/tunnel change, R2 copy, D1/KV/Vectorize mutation, or source retirement authorized.
 
-## Local cited-text integration — 26 October 2026
-
-Added provider-neutral Cortex text HTTP/CLI retrieval, optional separate wakeAsync textContext, and terminal receipt text projection through the existing admission-verifying Hermes reader. Company Hindsight/runtime configuration stays outside Cambium. Focused61 tests and direct client/CLI strict check pass. Full suite2484/2492 passed; stable audit rerun10/12 clears concurrent snapshot failures but retains two privacy scans against unrelated OpenAI compatibility files. Stale viewport proof and a Git promisor-fetch failure also remain outside this change. No full-repository green, remote deployment, native acceptance or production claim. See docs/memory/text-retrieval.md.
+# Project handoff
 
 ### 2026-10-26 worktree and branch reconciliation — one working head
 
