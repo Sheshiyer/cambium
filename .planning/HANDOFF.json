@@ -431,6 +431,303 @@
     "nodeStatus": "blocked"
   },
   "continuations": {
+    "temperance_architecture": {
+      "cambium_codex_banner": {
+        "updated": "2026-12-13",
+        "scope": "Codex replies, effort limits, local flow checks, Hueman identity and GitHub roadmap reconciliation",
+        "status": "awaiting-hermes-readback",
+        "review_note": "2026-12-13. The user accepted the local mapping and the eight Todo candidates as proposed. Hermes acknowledgement is pending. Board edits and dispatch remain out of scope.",
+        "owner_decisions": {
+          "hueman_reference": {
+            "decided": "2026-12-13",
+            "source_url": "https://github.com/Sheshiyer/hueman",
+            "use": "Show the repository as the Hueman source link. Leave the product website and download unverified until the owner confirms them."
+          },
+          "review_baseline": {
+            "decided": "2026-12-13",
+            "return_issue": 465,
+            "base": "Sheshiyer/cambium@main",
+            "plan": "Recheck main and record its exact revision when preparing a clean review branch. Carry only the Cambium flow, Hueman and reconciliation changes. Preserve the original worktree and exclude unrelated history and local edits. Rerun the checks on the isolated revision before returning evidence."
+          },
+          "independent_review_order": {
+            "decided": "2026-12-13",
+            "issue": 466,
+            "first_pr": 419,
+            "thread": "https://github.com/Sheshiyer/cambium/pull/419#discussion_r4434807592",
+            "plan": "Recheck the head and base recorded in pr_review. Have an independent reviewer verify that the rollback window is persisted and verified before the retirement decision. Return the finding through #465. This priority decision leaves the thread and PR open."
+          }
+        },
+        "sources": [
+          "AGENTS.md",
+          "PROJECT.md",
+          "scripts/codex-banner.mjs",
+          "scripts/codex-flow.mjs",
+          ".planning/ROADMAP.md",
+          "docs/plans/product-branches/hueman.md"
+        ],
+        "next_command": "npm run --silent codex:check",
+        "reconcile": "npm run --silent codex:reconcile",
+        "verification": {
+          "observed": "2026-12-13",
+          "local": "347 focused tests passed. All seven stage lookups, five organ routes across seven branches, seven quest arcs, six dependencies and the graph checks passed. No registered execution in this linked worktree.",
+          "hueman": "Workbench 131 passed and one skipped. Type checks, lint, bundle parity and standalone checks passed. Desktop and mobile browser probes resolved all four spellings to one source link, with intake and closeout disabled and no writes. The fresh Swift fixture verified the URL, aliases and absence of a runtime join.",
+          "suite": "npm run test on main passed 2818, failed 5 and skipped 9. The review branch passed 2841, failed 5 and skipped 9. Same three viewport evidence failures and two privacy failures in unchanged workers/quests/src/cortex-provenance-reader.test.ts. No evidence refreshed or checks waived.",
+          "reconciliation": "codex:reconcile exited 3 for the eight known missing board rows. All eight children of #458 and all 11 PR heads and bases matched. Four conflicts. The unresolved thread remains on #419."
+        },
+        "limits": "No registered execution or parallel work inferred. Hueman is a proof-only display record outside the 73 reviewed v2 actions. Keep website, download, distribution and release unverified.",
+        "hermes_handoff": {
+          "repository": "Sheshiyer/cambium",
+          "project": 14,
+          "parent_issue": 458,
+          "return_issue": 465,
+          "owner": "Hermes",
+          "status": "proposed",
+          "target_status": "Todo",
+          "issue_numbers": [
+            367,
+            377,
+            393,
+            452,
+            453,
+            454,
+            455,
+            456
+          ],
+          "board_writes": false,
+          "dispatch": false,
+          "source_revision": "c8a0c75258c85780ef27fb3589ad744ff9c3bcdf",
+          "branch": "codex/cambium-review-20261213",
+          "evidence": "Read-only comparison on 2026-12-13 found 21 of 29 open issues on Project 14, 49 items and no status conflicts. Recheck every original before acting.",
+          "request": "Recheck each original issue and Project 14. Consider only still-open issues without a row for Todo. Leave existing statuses intact. Report exceptions and acknowledge in this handoff against #465. No automatic retry, Dots escalation or external delivery.",
+          "acknowledgement": "unverified"
+        },
+        "roadmap_review": {
+          "parent_issue": 458,
+          "readback": "2026-12-13",
+          "children": [
+            {
+              "issue": 459,
+              "owner": "Hermes Ops and connector owner",
+              "next": "Verify scheduled identity access."
+            },
+            {
+              "issue": 460,
+              "owner": "Synthesist and founder",
+              "after": [
+                459
+              ],
+              "next": "Measure briefing coverage for a week after successful reads."
+            },
+            {
+              "issue": 461,
+              "owner": "Growth and Scientist",
+              "next": "Compare producer identities before deduplication. Keep #367 as the wider feature."
+            },
+            {
+              "issue": 462,
+              "owner": "Temperance and Hermes Ops",
+              "next": "Test freshness and activation for each diagnostic."
+            },
+            {
+              "issue": 463,
+              "owner": "Cambium governor and identity owner",
+              "next": "Verify the original save through two authorized readers."
+            },
+            {
+              "issue": 464,
+              "owner": "Codex governor, engineer and independent reviewer",
+              "after": [
+                463,
+                465
+              ],
+              "next": "Require approved scope and verify one result with lost-reply recovery."
+            },
+            {
+              "issue": 465,
+              "owner": "Cambium governor, Hermes and Dots",
+              "next": "Verify return and separate acknowledgements. Dots receives approved exceptions only."
+            },
+            {
+              "issue": 466,
+              "owner": "Codex governor and independent reviewer",
+              "next": "Return the read-only PR assessment through #465. Recheck changed pins before disposition."
+            }
+          ]
+        },
+        "pr_review": {
+          "issue": 466,
+          "return_issue": 465,
+          "owner": "Codex governor and independent reviewer",
+          "status": "Independent review of #419 complete. Local recommendation to revise. Remaining 10 proposals await independent review.",
+          "main": "0382f04a244a3052398cf0216747b220fff91a51",
+          "scope": "Compared all 11 open PR heads, GitHub bases, changed file counts and review threads against the saved proposals. Conflicts on #397, #420, #423 and #429. No merges, closures or thread changes.",
+          "changes": [
+            {
+              "pr": 391,
+              "head": "5679f92737f6c1b358dd98a6a494e05c435bd926",
+              "base": "main",
+              "base_oid": "3e334e85f511f8e6ce4d5828e3a3819b2923b1ee",
+              "files": 10,
+              "conflict": false,
+              "proposal": "revise",
+              "reason": "Separate receipt recovery from rollout evidence for owner review."
+            },
+            {
+              "pr": 397,
+              "head": "0afb3f94198926e1597338753aa7c4d569097657",
+              "base": "main",
+              "base_oid": "ddfbf87fcc4332f495d1120597a1175a5aa956eb",
+              "files": 32,
+              "conflict": true,
+              "proposal": "revise",
+              "reason": "Compare Gate learning behavior before reconciling conflicts or renewing viewport proof."
+            },
+            {
+              "pr": 407,
+              "head": "c1eec4e987036e47c32e6686b61d65940378fc26",
+              "base": "main",
+              "base_oid": "54835407f87d0836a370717dc22072ce66d81423",
+              "files": 2,
+              "conflict": false,
+              "proposal": "retain",
+              "reason": "Keep the draft held while the owner verifies the Cortex text test still has a consumer."
+            },
+            {
+              "pr": 409,
+              "head": "52155f43fea7a74be6154230169d67c96e88d56a",
+              "base": "main",
+              "base_oid": "edf5d4f07069fce8758cdc45ff282aa7c2738cd1",
+              "files": 1,
+              "conflict": false,
+              "proposal": "retain",
+              "reason": "Review the single Clio contract with its deployment owner. No rollout."
+            },
+            {
+              "pr": 414,
+              "head": "4e1930953e09f6bae875c4740a357e53fbbaebea",
+              "base": "main",
+              "base_oid": "8261d4840988e2e1c6fa6c2eb85cee96d4344b58",
+              "files": 7,
+              "conflict": false,
+              "proposal": "retain",
+              "reason": "Keep the experiment in draft for provenance and preserve the base of #415."
+            },
+            {
+              "pr": 415,
+              "head": "f60fb8ee9d80c168341aaaed6cfcd19aa709b22e",
+              "base": "#414",
+              "base_oid": "4e1930953e09f6bae875c4740a357e53fbbaebea",
+              "files": 2,
+              "conflict": false,
+              "proposal": "revise",
+              "reason": "Review the AGENTS and handoff delta independently of the #414 experiment."
+            },
+            {
+              "pr": 419,
+              "head": "8e1c00c15f95dd6aac79bc5fbafb97838688b145",
+              "base": "main",
+              "base_oid": "8261d4840988e2e1c6fa6c2eb85cee96d4344b58",
+              "files": 9,
+              "conflict": false,
+              "proposal": "revise",
+              "reason": "The original ordering defect is addressed in the plan. Retirement can still waive the observation period required by #418."
+            },
+            {
+              "pr": 420,
+              "head": "72269c34aaebab7c8e5d55078cab8d921537b91f",
+              "base": "main",
+              "base_oid": "8261d4840988e2e1c6fa6c2eb85cee96d4344b58",
+              "files": 9,
+              "conflict": true,
+              "proposal": "revise",
+              "reason": "Compare Phase 9 inventory evidence with #417 before conflict resolution. Retain the read hold."
+            },
+            {
+              "pr": 423,
+              "head": "4f99076f100379e6be22281a35dabc15ca189189",
+              "base": "main",
+              "base_oid": "8261d4840988e2e1c6fa6c2eb85cee96d4344b58",
+              "files": 2,
+              "conflict": true,
+              "proposal": "revise",
+              "reason": "Separate ledger evidence from handoff drift and preserve the base of #424."
+            },
+            {
+              "pr": 424,
+              "head": "307f55ac54d8cbeb5aa26204d557159771731916",
+              "base": "#423",
+              "base_oid": "4f99076f100379e6be22281a35dabc15ca189189",
+              "files": 2,
+              "conflict": false,
+              "proposal": "retain",
+              "reason": "Keep the distillation proposal pending review of parent #423."
+            },
+            {
+              "pr": 429,
+              "head": "ef9bb68af96e64d03df1f7efd9f56e48c630c2f2",
+              "base": "main",
+              "base_oid": "d571ea92f182164f90072e42a7b2e6718ea92f06",
+              "files": 189,
+              "conflict": true,
+              "proposal": "revise",
+              "reason": "Isolate saved-direction behavior against #463 before considering wider pilot changes."
+            }
+          ],
+          "independent_review": {
+            "pr": 419,
+            "reviewed": "2026-12-13",
+            "head": "8e1c00c15f95dd6aac79bc5fbafb97838688b145",
+            "base_oid": "8261d4840988e2e1c6fa6c2eb85cee96d4344b58",
+            "target_main": "0382f04a244a3052398cf0216747b220fff91a51",
+            "issue": 418,
+            "return_issue": 465,
+            "verdict": "revise",
+            "scope": "Nine-file planning change only. No operations or external review submission.",
+            "thread": "https://github.com/Sheshiyer/cambium/pull/419#discussion_r4434807592",
+            "thread_resolution": "Open. 10-03-PLAN.md lines 112–153 now require a persisted window and verified SHA-256 readback before asking for retirement. Refusal preserves the record and holds RETIRE-01.",
+            "path": ".planning/phases/10-allowlisted-reconciliation-and-retirement/",
+            "findings": [
+              {
+                "priority": "P1",
+                "source": "10-03-PLAN.md:84,88,132-133,153,159",
+                "action": "Remove the same-decision waiver. Require verified elapsed observation before retirement, including on retries, per #418, .planning/REQUIREMENTS.md:30-32, .planning/v0.5-MILESTONE-CONTEXT.md:26-28 and ISA.md:176 at the PR head (line 216 on main)."
+              },
+              {
+                "priority": "P2",
+                "source": "10-01-PLAN.md:89,102-103,128-130",
+                "action": "The test calls for a key digest. Include it in the approval schema and verify the privately reviewed set, rejecting same-count substitutions under an allowed prefix."
+              },
+              {
+                "priority": "P2",
+                "source": "10-01-PLAN.md:85-88,130,138",
+                "action": "Stop for review on any conflict, including zero source-only keys, before copy or zero-copy acceptance. See docs/architecture/contracts/cambium-cloudflare-resource-map.v1.json:146."
+              },
+              {
+                "priority": "P3",
+                "source": "10-01-PLAN.md:135 and 10-02-PLAN.md:118",
+                "action": "Fail verification on missing required receipts. Explicitly distinguish a held step from success."
+              }
+            ],
+            "checks": {
+              "temporary_merge_tree": "5a78b412acf54acf1c75bf44e2b91089aa72b660",
+              "result": "DOCS-03 and RETIRE-01 passed 3/3 at the PR head and 3/3 on its temporary merge with main. Restoring the earlier sequencing failed the check in both trees.",
+              "gap": "Independent negative probes at scripts/infinite-game-anchors.test.mjs:1332-1353 still passed after removing persistence, ignoring failed readback or continuing on refusal. Add behavioral checks for all three and the unelapsed window before approval.",
+              "command": "node --test --test-name-pattern='^DOCS-03|^RETIRE-01' scripts/infinite-game-anchors.test.mjs"
+            },
+            "next": "Recheck the revised head against #418 and the open thread before disposition. Leave the PR and thread open."
+          }
+        },
+        "review_branch": {
+          "name": "codex/cambium-review-20261213",
+          "base": "0382f04a244a3052398cf0216747b220fff91a51",
+          "target": "main",
+          "return_issue": 465,
+          "delivery": "local",
+          "implementation": "c8a0c75258c85780ef27fb3589ad744ff9c3bcdf",
+          "first_review": "Independent #419 review completed before creating this branch. No review of this branch is implied."
+        }
+      }
+    },
     "department_live_integration": {
       "status": "viewport-vpg02-only-source-admitted",
       "source_branch": "codex/field-atlas-proof-20261104",

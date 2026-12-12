@@ -10,6 +10,17 @@ Search a specific historical heading only to resolve a missing fact.
 ISA and GSD retain acceptance and planning authority.
 Historical commands and completion claims are not fresh approvals.
 
+## 2026-12-13 · Cambium flow and Hueman · #465
+
+The local review branch `codex/cambium-review-20261213` starts at main `0382f04a`.
+Independent review of [#419](https://github.com/Sheshiyer/cambium/pull/419) at
+`8e1c00c1` found the window ordering fixed in the plan. Revise the retirement
+waiver before approval. The thread remains open. See `pr_review.independent_review`
+under `continuations.temperance_architecture.cambium_codex_banner` in the structured handoff.
+Use [Hueman source](https://github.com/Sheshiyer/hueman) for the display record.
+The local Hermes handoff lists eight proposed Todo candidates. No dispatch or board edits.
+Implementation `c8a0c752` passed 347 focused checks. The full suite retains the five failures on main.
+
 ## 2026-11-17 Curious sprint 1 drafts
 
 Five draft pull requests add `apps/curious-api` and do not publish.
