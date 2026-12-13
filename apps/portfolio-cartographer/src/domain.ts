@@ -9,6 +9,7 @@ import {
 import {
   PORTFOLIO_DISPLAY_PROPOSAL,
   PORTFOLIO_DISPLAY_PROPOSAL_PROGRAMS,
+  PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS,
   PORTFOLIO_DISPLAY_PROPOSAL_WORK_IDS,
   PORTFOLIO_DISPLAY_SELECTION_DIGEST,
 } from '../../../shared/portfolio-catalog-display-proposal.ts'
@@ -36,6 +37,10 @@ export const PORTFOLIO_CATALOG_DIGEST = PORTFOLIO_ACTION_CATALOG_DIGEST
 export const DISPLAY_CATALOG_PROPOSAL = PORTFOLIO_DISPLAY_PROPOSAL
 export const DISPLAY_CATALOG_SELECTION_DIGEST = PORTFOLIO_DISPLAY_SELECTION_DIGEST
 export const DISPLAY_PROPOSAL_WORK_IDS = PORTFOLIO_DISPLAY_PROPOSAL_WORK_IDS
+const actionWorkIds = new Set<string>([...RAW_SAPLINGS, ...RAW_PROGRAMS].map(([workId]) => workId))
+export function isActionWorkObject(workId: string): boolean {
+  return actionWorkIds.has(workId)
+}
 export const SOURCE_SCHEMA = 'thoughtseed.work-object-registry.v1'
 export const SOURCE_GENERATED_AT = '2026-07-29T06:46:00Z'
 
@@ -94,6 +99,7 @@ export interface WorkObject {
   tenantId: string | null
   accountId: string | null
   linkedWorkIds: readonly string[]
+  aliases?: readonly string[]
   provenance: readonly string[]
   overlay: 'paused' | null
   commercialReuse: 'white-labelable' | null
@@ -378,13 +384,14 @@ export const ORGAN_WORKFLOWS: readonly OrganWorkflow[] = [
   },
 ] as const
 
-const saplings: WorkObject[] = RAW_SAPLINGS.map((row) => {
-  const [workId, name, promotionState, tenantStatus, tenantId, provenance, linkedWorkIds = []] = row
+const saplings: WorkObject[] = [...RAW_SAPLINGS, ...PORTFOLIO_DISPLAY_PROPOSAL_SAPLINGS].map((row) => {
+  const [workId, name, promotionState, tenantStatus, tenantId, provenance, linkedWorkIds = [], aliases = []] = row
   return {
     workId,
     name,
     classification: 'sapling',
     lifecycle: promotionState,
+    aliases: aliases.map(([value]) => value),
     tenantStatus,
     tenantId,
     accountId: null,
@@ -905,6 +912,7 @@ export function filterWorkObjects(
     return [
       work.name,
       work.workId,
+      ...(work.aliases ?? []),
       work.accountId ?? '',
       work.lifecycle,
       work.overlay ?? '',

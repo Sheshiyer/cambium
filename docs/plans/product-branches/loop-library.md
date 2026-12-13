@@ -16,7 +16,7 @@ Every loop has one objective, one metric, one boundary color, one state file, on
 
 Every round changes exactly one thing or records exactly one blocked approval request.
 
-## Initial Library
+## Current branch loops
 
 | branch | kind | loop | boundary | state file |
 | --- | --- | --- | --- | --- |
@@ -24,7 +24,9 @@ Every round changes exactly one thing or records exactly one blocked approval re
 | Vantyx | product | `vantyx-second-tenant-loop` | yellow | `.operator/branch-loops/vantyx-second-tenant-loop.md` |
 | Snow Gloves OS | internal-service | `snow-gloves-os-approval-loop` | red | `.operator/branch-loops/snow-gloves-os-approval-loop.md` |
 | IVerif | product | `iverif-claim-proof-loop` | green | `.operator/branch-loops/iverif-claim-proof-loop.md` |
-| Client Delivery | client | `client-delivery-handoff-loop` | yellow | `.operator/branch-loops/client-delivery-handoff-loop.md` |
+| DLOCK | product | `dlock-resource-proof-loop` | yellow | `.operator/branch-loops/dlock-resource-proof-loop.md` |
+| Hueman | product | `hueman-launch-loop` | yellow | `.operator/branch-loops/hueman-launch-loop.md` |
+| Temperance Engine | product | `temperance-draft-proof-review` | yellow | `.operator/branch-loops/temperance-draft-proof-review.md` |
 
 ## Scheduling Rule
 

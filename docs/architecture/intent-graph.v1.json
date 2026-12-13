@@ -1,8 +1,8 @@
 {
   "schema": "cambium.intent-graph-projection.v1",
   "projectionAuthority": "read_only",
-  "sourceSetDigest": "sha256:b8a835820342b5e02e05ef63398973876328f2872dbbc4d4cbe56f0b034d1d6b",
-  "graphDigest": "sha256:3df0b0c64feaefa3a8c525cff1f8f514f6d7c636c7990876a113b09fe23d4a47",
+  "sourceSetDigest": "sha256:8194856eca53113c8f7ed0585d2badf98a2a1388cb88d41976bc6d741eebd04c",
+  "graphDigest": "sha256:440311aac03da45d35f8d0ac89b8076f20c0fd15b0fb8bbbfef2f37de4ba1325",
   "nodes": [
     {
       "id": "intent_1b97be1f1a27b0a5c16764472b0c134973024eb2dd0c12cba3511ed48f42e6e8",
@@ -113,7 +113,7 @@
         "path": "PROJECT.md",
         "authority": "derived_reference",
         "selector": "markdown.heading:Authority and pickup",
-        "digest": "sha256:5215a60ce022abe068908ff0050c5121986411b844d8e243ec8f3ad7ef50bd12"
+        "digest": "sha256:091ef52b9fe7a25027680228f50d45154206eb84224984ee82afd7b2ef98e3af"
       },
       "lifecycle": "derived",
       "state": {
@@ -526,7 +526,7 @@
       "source": {
         "path": "PROJECT.md",
         "selector": "markdown.heading:Authority and pickup",
-        "digest": "sha256:5215a60ce022abe068908ff0050c5121986411b844d8e243ec8f3ad7ef50bd12"
+        "digest": "sha256:091ef52b9fe7a25027680228f50d45154206eb84224984ee82afd7b2ef98e3af"
       }
     },
     {
@@ -614,7 +614,7 @@
       "source": {
         "path": "PROJECT.md",
         "selector": "markdown.heading:Authority and pickup",
-        "digest": "sha256:5215a60ce022abe068908ff0050c5121986411b844d8e243ec8f3ad7ef50bd12"
+        "digest": "sha256:091ef52b9fe7a25027680228f50d45154206eb84224984ee82afd7b2ef98e3af"
       }
     },
     {

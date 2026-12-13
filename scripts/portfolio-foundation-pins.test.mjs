@@ -79,11 +79,14 @@ test('shared foundation pins keep proposal census and approved action roots dist
     'branch:codigo-olimpo',
     'branch:codigo-olimpo-creator-platform',
     'program:thoughtseed-organ-console',
+    'sapling:hueman',
   ])
   assert.equal(PORTFOLIO_DISPLAY_SELECTION_DIGEST, 'sha256:ce7c129bd24fd173089c069956b9d5cc18f8d829239ce32cbd2a6798252473ca')
   assert.equal(PORTFOLIO_DISPLAY_PROPOSAL.admission, 'render-and-proposal-only')
   assert.equal(PORTFOLIO_DISPLAY_CATALOG_DIGEST, WORKER_DISPLAY_CATALOG_DIGEST)
-  assert.equal(PORTFOLIO_DISPLAY_CATALOG.records.length, 76)
+  assert.equal(PORTFOLIO_DISPLAY_CATALOG.records.length, 77)
+  assert.equal(PORTFOLIO_DISPLAY_PROPOSAL.saplingSource.repository, 'Sheshiyer/hueman')
+  assert.equal(REVIEWED_PORTFOLIO_WORK_IDS.includes('sapling:lumen-bar'), false)
   assert.deepEqual(PORTFOLIO_DISPLAY_CATALOG.actionAuthority, {
     schema: 'cambium.portfolio-action-authority.v1',
     classificationDigest: REVIEWED_ACTION_SOURCE_DIGEST,

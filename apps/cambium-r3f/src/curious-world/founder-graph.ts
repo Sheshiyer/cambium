@@ -3,7 +3,7 @@ import type { GateBridge } from './gate-folio.ts';
 type GraphNode = Record<string, any> & { nodeId: string; parentNodeId: string | null; workObjectId: string };
 export interface FounderGraph { head: { graphVersion: number; graphDigest: string }; rootId: string; nodes: GraphNode[]; edges: Array<{ kind: string; fromId: string; toId: string }>; decisions: Record<string, any>[]; servedAt: string; evidenceTrust: string }
 export interface FounderGraphState { data: FounderGraph | null; selected: string; busy: boolean; message: string }
-export const FOUNDER_PRODUCTS = [ ['sapling:lumen-bar', 'LumenBar'], ['program:temperance-hermes', 'Temperance Engine'], ['sapling:iverif','IVerif'] ] as const;
+export const FOUNDER_PRODUCTS = [ ['sapling:lumen-bar', 'Hueman'], ['program:temperance-hermes', 'Temperance Engine'], ['sapling:iverif','IVerif'] ] as const;
 
 /** Validate the served read boundary; never substitute local/demo nodes. */
 export function normalizeFounderGraph(value: any): FounderGraph {

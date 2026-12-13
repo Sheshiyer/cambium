@@ -16,6 +16,7 @@ import {
   DISPLAY_CATALOG_PROPOSAL,
   DISPLAY_CATALOG_SELECTION_DIGEST,
   DISPLAY_PROPOSAL_WORK_IDS,
+  isActionWorkObject,
   PORTFOLIO_CATALOG_DIGEST,
   V3_SCHEMA,
   HISTORICAL_RECORDS,
@@ -58,16 +59,27 @@ import {
 
 test('canonical portfolio coverage remains exact', () => {
   assert.deepEqual(CLASSIFICATION_COUNTS, {
-    total: 76,
-    saplings: 17,
+    total: 77,
+    saplings: 18,
     clientBranches: 43,
     internalPrograms: 16,
     review: 0,
     historical: 20,
   })
-  assert.equal(new Set(WORK_OBJECTS.map((work) => work.workId)).size, 76)
+  assert.equal(new Set(WORK_OBJECTS.map((work) => work.workId)).size, 77)
   assert.equal(REVIEW_RECORDS.length, 0)
   assert.equal(HISTORICAL_RECORDS.length, 20)
+})
+
+test('Hueman aliases select one display record without opening any action path', () => {
+  for (const name of ['Hueman', 'hue-man', 'LumenBar', 'lumen-bar']) {
+    const matches = filterWorkObjects(name, new Set(), 'all')
+    assert.deepEqual(matches.map(work => work.workId), ['sapling:hueman'])
+    assert.equal(matches[0].name, 'Hueman')
+    assert.equal(matches[0].lifecycle, 'proof-only')
+  }
+  assert.equal(WORK_OBJECTS.filter(work => isActionWorkObject(work.workId)).length, 73)
+  for (const id of [...DISPLAY_PROPOSAL_WORK_IDS, 'sapling:lumen-bar', 'unknown']) assert.equal(isActionWorkObject(id), false)
 })
 
 test('finite source-backed display proposal preserves the reviewed action pins', () => {
@@ -79,6 +91,7 @@ test('finite source-backed display proposal preserves the reviewed action pins',
     'branch:codigo-olimpo',
     'branch:codigo-olimpo-creator-platform',
     'program:thoughtseed-organ-console',
+    'sapling:hueman',
   ])
 
   const codigo = WORK_OBJECTS.find((work) => work.workId === 'branch:codigo-olimpo')!
@@ -131,7 +144,7 @@ test('client families derive only from exact source account ids', () => {
   assert.ok(clients.every((work) => work.accountId && groups.some((group) => (
     group.groupId === `client:${work.accountId}` && group.members.includes(work)
   ))))
-  assert.equal(groups.find((group) => group.kind === 'saplings')?.members.length, 17)
+  assert.equal(groups.find((group) => group.kind === 'saplings')?.members.length, 18)
   assert.equal(groups.find((group) => group.kind === 'internal-programs')?.members.length, 16)
 })
 
@@ -185,7 +198,7 @@ test('current census references project held identity status without admitting n
     assert.deepEqual(mapping.workIds, [])
     assert.equal(groupWorkObjects().some((group) => portfolioFolderMappingsForGroup(group).some((row) => row.path === mapping.path)), false)
   }
-  assert.equal(WORK_OBJECTS.length, 76)
+  assert.equal(WORK_OBJECTS.length, 77)
 })
 
 test('Thoughtseed family headers resolve mapped folders while preserving explicit gaps', () => {

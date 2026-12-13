@@ -245,6 +245,16 @@ final class PortfolioProjectsTests: XCTestCase {
         XCTAssertEqual(relovo.classification, "client-branch")
         XCTAssertNil(relovo.runtimeWorkId)
 
+        let hueman = try XCTUnwrap(mapped.project(workId: "sapling:hueman"))
+        XCTAssertEqual(hueman.name, "Hueman")
+        XCTAssertTrue(hueman.provenance.contains("repo:Sheshiyer/hueman"))
+        XCTAssertEqual(hueman.sourceReferences.compactMap { $0.url?.absoluteString }, ["https://github.com/Sheshiyer/hueman"])
+        XCTAssertTrue(hueman.aliases.contains("hue-man"))
+        XCTAssertTrue(hueman.aliases.contains("LumenBar"))
+        XCTAssertNil(hueman.tenantId)
+        XCTAssertNil(hueman.runtimeWorkId)
+        XCTAssertNil(mapped.project(workId: "sapling:lumen-bar"))
+
         let mappedProjectAnchors: [(id: String, name: String, provenance: String, accountId: String?)] = [
             ("branch:heyzack", "HeyZack", "repo:Sheshiyer/heyzack-dashboard", "heyzack"),
             ("branch:parkarea", "ParkArea Client Delivery", "repo:parkarea.parkarea-aleph", "parkarea"),

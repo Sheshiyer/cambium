@@ -1324,6 +1324,20 @@ code {
   white-space: nowrap;
 }
 
+.drawer-head a {
+  color: #22533e;
+  font-size: 13px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.drawer-head p {
+  margin: 5px 0;
+  color: #444e41;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .drawer-head code {
   display: block;
   overflow: hidden;

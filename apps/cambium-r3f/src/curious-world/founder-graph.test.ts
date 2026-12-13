@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeFounderGraph, founderProductNodes } from './founder-graph.ts';
+import { FOUNDER_PRODUCTS, normalizeFounderGraph, founderProductNodes } from './founder-graph.ts';
 
 function fixture() {
   return { schema:'cambium.founder.bookkeeping-graph.v1', origin:'d1', tenantId:'cambium', canonicalReadback:true,
@@ -12,6 +12,7 @@ function fixture() {
 }
 test('canonical graph preserves actual data and product filtering changes projection only', () => {
   const data=fixture(); const normalized=normalizeFounderGraph(data);
+  assert.equal(FOUNDER_PRODUCTS.find(([id]) => id === data.nodes[0].workObjectId)?.[1], 'Hueman');
   assert.equal(normalized,data); assert.equal(founderProductNodes(normalized,'sapling:lumen-bar').length,1);
   assert.equal(founderProductNodes(normalized,'program:temperance-hermes')[0].nodeId,'temperance');
   assert.equal(data.nodes.length,2); assert.equal(data.edges.length,2);

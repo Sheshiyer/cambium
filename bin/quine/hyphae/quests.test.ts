@@ -136,10 +136,13 @@ test('quests visual envelope exposes branch loop library without changing quest 
 
   assert.equal(ledgerWithBranches.completed, ledgerWithoutBranches.completed);
   assert.equal(visual.branchLoops.source, 'product-branch-packets@v1');
-  assert.equal(visual.branchLoops.total, 5);
+  assert.equal(visual.branchLoops.total, 7);
   assert.equal(visual.branchLoops.green, 1);
-  assert.equal(visual.branchLoops.yellow, 3);
+  assert.equal(visual.branchLoops.yellow, 5);
   assert.equal(visual.branchLoops.red, 1);
+  for (const id of ['hueman-launch-loop', 'temperance-draft-proof-review']) {
+    assert.ok(visual.branchLoops.rows.some(row => row.loopId === id && row.runMode === 'approval-required'));
+  }
   assert.ok(visual.branchLoops.rows.some((row) => row.loopId === 'iverif-claim-proof-loop' && row.runMode === 'read-only'));
   assert.ok(visual.branchLoops.rows.some((row) => row.loopId === 'vantyx-second-tenant-loop' && row.branchKind === 'product'));
   assert.ok(visual.branchLoops.rows.some((row) => row.loopId === 'snow-gloves-os-approval-loop' && row.runMode === 'never-alone'));
@@ -297,7 +300,8 @@ test('gatherQuestInputs loads branch stories beside project evidence', () => {
   const iverif = inputs.branchStories?.find((story) => story.productId === 'iverif');
 
   assert.ok(inputs.branchStories);
-  assert.equal(inputs.branchStories.length, 5);
+  assert.deepEqual(inputs.branchStories.map(s => s.productId).sort(),
+    ['dlock', 'fitcheck', 'hueman', 'iverif', 'snow-gloves-os', 'temperance', 'vantyx']);
   assert.ok(fitcheck);
   assert.ok(iverif);
   assert.equal(inputs.branchStories.some((story) => story.productId === 'client-delivery'), false);

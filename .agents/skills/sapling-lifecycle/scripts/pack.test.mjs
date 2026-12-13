@@ -21,8 +21,8 @@ function fixture(t) {
   writeFileSync(join(pack, 'SKILL.md'), '---\nname: sapling-lifecycle\ndescription: test\n---\nTest pack\n');
   writeFileSync(join(sourceRoot, 'PROJECT.md'), '# Cambium');
   mkdirSync(join(sourceRoot, 'docs/plans/product-branches'), { recursive: true });
-  writeFileSync(join(sourceRoot, 'docs/plans/product-branches/index.md'), '| product_id | canonical_work_id | branch_kind | name | promotion_state | current_gate | packet |\n| --- | --- | --- | --- | --- | --- | --- |\n| temperance | sapling:temperance | product | Temperance Engine | proof-only | v1.1 held | temperance.md |\n| lumen-bar | sapling:lumen-bar | product | LumenBar | proof-only | Scheduled November 3, 2026, 12:01 AM PST | lumen-bar.md |\n| iverif | sapling:iverif | product | IVerif | proof-only | evidence held | iverif.md |\n');
-  for (const name of ['temperance', 'lumen-bar', 'iverif']) writeFileSync(join(sourceRoot, `docs/plans/product-branches/${name}.md`), `# ${name}\n## Gate Ledger\n| gate | status |\n| --- | --- |\n| ${name === 'temperance' ? 'v1.1 clean-host' : 'evidence'} | held |\n`);
+  writeFileSync(join(sourceRoot, 'docs/plans/product-branches/index.md'), '| product_id | canonical_work_id | branch_kind | name | promotion_state | current_gate | packet |\n| --- | --- | --- | --- | --- | --- | --- |\n| temperance | sapling:temperance | product | Temperance Engine | proof-only | v1.1 held | temperance.md |\n| hueman | sapling:hueman | product | Hueman | proof-only | Verify release and site evidence | hueman.md |\n| iverif | sapling:iverif | product | IVerif | proof-only | evidence held | iverif.md |\n');
+  for (const name of ['temperance', 'hueman', 'iverif']) writeFileSync(join(sourceRoot, `docs/plans/product-branches/${name}.md`), `# ${name}\n## Gate Ledger\n| gate | status |\n| --- | --- |\n| ${name === 'temperance' ? 'v1.1 clean-host' : 'evidence'} | held |\n`);
   writeFileSync(join(appRoot, 'VERSION'), '0.8.0\n');
   writeFileSync(join(siteRoot, 'README.md'), 'Public site source\n');
   const graph = { confirmed: true, packet: [{ node_id: 'release', status: 'shipped', evidence: join(appRoot, 'VERSION'), publishes: false }, { node_id: 'website', status: 'draft', evidence: join(siteRoot, 'README.md'), publishes: false }], edges: [{ from_id: 'release', to_id: 'website' }] };
@@ -169,13 +169,19 @@ test('HTTPS is unverified and symlink evidence cannot escape approved roots', (t
   assert.equal(validateGraph({ confirmed: true, nodes: [{ id: 'escape', status: 'draft', evidence: join(fx.appRoot, 'escape'), publishes: false }] }, fx).ok, false);
 });
 
-test('review and status retain holds and schedule without declaring admission', (t) => {
+test('review and status retain holds and resolve renames without declaring admission', (t) => {
   const fx = fixture(t);
   const temperance = lifecycle('status', 'temperance', undefined, fx);
   assert.equal(temperance.observations[0].admitted, false);
   assert.match(temperance.observations[0].gates, /v1\.1 clean-host/);
-  const lumen = lifecycle('status', 'lumen-bar', undefined, fx);
-  assert.match(lumen.observations[0].current_gate, /Scheduled November 3, 2026, 12:01 AM PST/);
+  for (const alias of ['hueman', 'hue-man', 'sapling:hueman', 'sapling:lumen-bar', 'lumenbar']) {
+    const row = lifecycle('status', alias, undefined, fx).observations[0];
+    assert.equal(row.identity, 'sapling:hueman');
+    assert.equal(row.admitted, false);
+    assert.match(row.current_gate, /Verify release and site evidence/);
+    assert.equal(lifecycle('new', alias, undefined, fx).status, 'already-indexed');
+  }
+  assert.throws(() => lifecycle('run', 'lumen-bar', 'release', fx), /original identity/);
   assert.equal(lifecycle('review', 'all', undefined, fx).observations.length, 3);
   assert.equal(lifecycle('new', 'new-product', undefined, fx).status, 'candidate-preparation');
   assert.equal(lifecycle('new', 'iverif', undefined, fx).status, 'already-indexed');

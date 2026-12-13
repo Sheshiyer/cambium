@@ -46,12 +46,14 @@ import {
   REVIEWED_PORTFOLIO_ROOT_MAP_DIGEST,
   PORTFOLIO_CATALOG_DIGEST,
   PORTFOLIO_SIGNALS,
+  DISPLAY_CATALOG_PROPOSAL,
   REVIEW_RECORDS,
   SIGNAL_STATUSES,
   SEEDED_PROJECT_CLOSEOUTS,
   SMART_VIEWS,
   SOURCE_GENERATED_AT,
   WORK_OBJECTS,
+  isActionWorkObject,
   closeoutReadiness,
   createPacket,
   boardHorizon,
@@ -947,6 +949,8 @@ function PlanDrawer({
   const workflow = ORGAN_WORKFLOWS.find((candidate) => candidate.id === plan.delivery.organ)!
   const readiness = intakeReadiness(work, reconciliation)
   const closeoutReady = closeoutReadiness(closeout)
+  const proposalOnly = !isActionWorkObject(work.workId)
+  const source = DISPLAY_CATALOG_PROPOSAL.saplingSource
   const terminalCloseout = isTerminalCloseout(closeout)
   const selectedRepository = repositoryEvidence.find((record) => record.sourceRef === reconciliation.repositorySourceRef)
   const operationalProjection = operationalPacketProjectionFor(work.workId)
@@ -1028,6 +1032,12 @@ function PlanDrawer({
         <div>
           <span>{label(work.classification)} · focused plan</span>
           <h2 id="drawer-title">{work.name}</h2>
+          {work.workId === source.workId && (
+            <a href={`https://github.com/${source.repository}`} target="_blank" rel="noopener noreferrer">
+              {work.name} source on GitHub
+            </a>
+          )}
+          {proposalOnly && <p>Display only. Intake and closeout actions are unavailable.</p>}
           <code>{work.workId}</code>
         </div>
         <button ref={closeRef} type="button" className="icon-button" onClick={onClose} aria-label="Close project plan">
@@ -1185,11 +1195,11 @@ function PlanDrawer({
             </div>
             <div className="admin-action-panel">
               <div><ShieldCheck aria-hidden="true" /><span><strong>Save intake action</strong><small>Immutable R2 receipt · pending repository review</small></span></div>
-              <button type="button" className="primary-button" disabled={!actionsAvailable || actionState.status === 'saving'} onClick={onQueueReconciliation}>
+              <button type="button" className="primary-button" disabled={proposalOnly || !actionsAvailable || actionState.status === 'saving'} onClick={onQueueReconciliation}>
                 <FolderGit2 aria-hidden="true" /> {actionState.status === 'saving' ? 'Saving…' : 'Save & queue repository review'}
               </button>
               {!actionsAvailable && <p>Hosted admin connection required. The local preview cannot write.</p>}
-              {actionState.status === 'queued' && <p role="status">Queued · receipt {actionState.receiptId}</p>}
+              {!proposalOnly && actionState.status === 'queued' && <p role="status">Queued · receipt {actionState.receiptId}</p>}
             </div>
             {work.classification === 'client-branch' && (
               <div className="reusable-ip-note"><Sparkles aria-hidden="true" /><p>Reusable Thoughtseed IP from this client work becomes a separate linked Sapling proposal. The client project remains a Client Branch.</p></div>
@@ -1452,11 +1462,11 @@ function PlanDrawer({
             </div>
             <div className="admin-action-panel">
               <div><ShieldCheck aria-hidden="true" /><span><strong>Save closeout action</strong><small>Immutable R2 evidence · project-closeout trigger</small></span></div>
-              <button type="button" className="primary-button" disabled={!actionsAvailable || actionState.status === 'saving' || !closeoutReady.ready} onClick={onQueueCloseout}>
+              <button type="button" className="primary-button" disabled={proposalOnly || !actionsAvailable || actionState.status === 'saving' || !closeoutReady.ready} onClick={onQueueCloseout}>
                 <Archive aria-hidden="true" /> {actionState.status === 'saving' ? 'Saving…' : 'Save closeout & move from active workflow'}
               </button>
               {!actionsAvailable && <p>Hosted admin connection required. The local preview cannot write.</p>}
-              {actionState.status === 'queued' && <p role="status">Closeout queued · receipt {actionState.receiptId}</p>}
+              {!proposalOnly && actionState.status === 'queued' && <p role="status">Closeout queued · receipt {actionState.receiptId}</p>}
             </div>
           </section>
         )}
@@ -1739,6 +1749,7 @@ function App() {
   }
 
   async function queueWorkObjectReconciliation(work: WorkObject, reconciliation: PortfolioReconciliation) {
+    if (!isActionWorkObject(work.workId)) return
     setAdminAction({ status: 'saving', receiptId: null })
     const proposal = {
       repositorySourceRef: reviewedRepositoryComponentsFor(work.workId).length && reconciliation.planningAuthority?.kind === 'repository'
@@ -1813,6 +1824,7 @@ function App() {
   }
 
   async function queueWorkObjectCloseout(work: WorkObject, closeout: ProjectCloseout) {
+    if (!isActionWorkObject(work.workId)) return
     const readiness = closeoutReadiness(closeout)
     if (!readiness.ready) {
       setDrawerTab('closeout')

@@ -10,6 +10,38 @@ Search a specific historical heading only to resolve a missing fact.
 ISA and GSD retain acceptance and planning authority.
 Historical commands and completion claims are not fresh approvals.
 
+## 2026-12-13 · [#467](https://github.com/Sheshiyer/cambium/pull/467) integration checks
+
+At `bff98544b16a` all five inherited failures passed. The suite had 2,852
+passes, nine skips and no failures. Codex, Antigravity and Cursor (Grok Build)
+read all 29 open issues on Project 14. Exit 3 flags #467 as new since the
+#466 review. No Todo candidates remain. The #419 thread is still open.
+
+Antigravity used 9,672 of 20,000 customization tokens after local setup.
+See `PROJECT.md` for new checkouts and
+`continuations.temperance_architecture.cambium_codex_banner` for evidence.
+The 48 source frames passed. The separate release gate still holds 32
+behaviors. No merge, deployment, dispatch or board edit occurred.
+
+## 2026-12-13 · Shared client integration · [draft #467](https://github.com/Sheshiyer/cambium/pull/467)
+
+Codex, Antigravity and Cursor (Grok Build) picked up the project rule on
+`codex/cambium-review-20261213`. See `continuations.temperance_architecture.cambium_codex_banner`
+for the client checks and the #465 handoff. All eight proposed issues were
+already Todo on readback. The new draft is outside the eleven PRs in #466.
+Keep the five inherited test failures visible. No merge, deployment or dispatch.
+
+## 2026-12-13 · Cambium flow and Hueman · #465
+
+The local review branch `codex/cambium-review-20261213` starts at main `0382f04a`.
+Independent review of [#419](https://github.com/Sheshiyer/cambium/pull/419) at
+`8e1c00c1` found the window ordering fixed in the plan. Revise the retirement
+waiver before approval. The thread remains open. See `pr_review.independent_review`
+under `continuations.temperance_architecture.cambium_codex_banner` in the structured handoff.
+Use [Hueman source](https://github.com/Sheshiyer/hueman) for the display record.
+The local Hermes handoff lists eight proposed Todo candidates. No dispatch or board edits.
+Implementation `c8a0c752` passed 347 focused checks. The full suite retains the five failures on main.
+
 ## 2026-11-17 Curious sprint 1 drafts
 
 Five draft pull requests add `apps/curious-api` and do not publish.

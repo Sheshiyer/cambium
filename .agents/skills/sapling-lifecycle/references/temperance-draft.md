@@ -32,4 +32,4 @@ The original saved draft used tagline “Local installer for an OpenCode operato
 
 The previous rejected graph has no accepted receipt. A read rerun uses `record=false`, `approved=false`; a new fence result cannot repair historical acceptance. The v1.1 clean-host milestone and hosted-router authentication remain held until independently proved.
 
-LumenBar stays unchanged: scheduled November 3, 2026, 12:01 AM PST, with website https://lumenbar.thoughtseed.space. Conflicting historical packet prose does not authorize editing it.
+Hueman has a separate [product packet](../../../../docs/plans/product-branches/hueman.md). Earlier launch and website evidence grants no permission to edit or publish.

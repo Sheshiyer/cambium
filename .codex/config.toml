@@ -46,3 +46,8 @@ config_file = "agents/reviewer.toml"
 [agents.docs_researcher]
 description = "Documentation specialist that verifies APIs, framework behavior, and release notes."
 config_file = "agents/docs-researcher.toml"
+
+[mcp_servers.temperance-skills]
+command = "/bin/sh"
+args = ["-c", 'exec /opt/homebrew/bin/bun "$HOME/.temperance_engine/router/temperance-skills-mcp-server.ts"']
+enabled_tools = ["skills_route"]
