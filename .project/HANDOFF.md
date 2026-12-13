@@ -10,6 +10,19 @@ Search a specific historical heading only to resolve a missing fact.
 ISA and GSD retain acceptance and planning authority.
 Historical commands and completion claims are not fresh approvals.
 
+## 2026-12-13 · [#467](https://github.com/Sheshiyer/cambium/pull/467) integration checks
+
+At `bff98544b16a` all five inherited failures passed. The suite had 2,852
+passes, nine skips and no failures. Codex, Antigravity and Cursor (Grok Build)
+read all 29 open issues on Project 14. Exit 3 flags #467 as new since the
+#466 review. No Todo candidates remain. The #419 thread is still open.
+
+Antigravity used 9,672 of 20,000 customization tokens after local setup.
+See `PROJECT.md` for new checkouts and
+`continuations.temperance_architecture.cambium_codex_banner` for evidence.
+The 48 source frames passed. The separate release gate still holds 32
+behaviors. No merge, deployment, dispatch or board edit occurred.
+
 ## 2026-12-13 · Shared client integration · [draft #467](https://github.com/Sheshiyer/cambium/pull/467)
 
 Codex, Antigravity and Cursor (Grok Build) picked up the project rule on

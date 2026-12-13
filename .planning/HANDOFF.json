@@ -435,12 +435,13 @@
       "cambium_codex_banner": {
         "updated": "2026-12-13",
         "scope": "Codex, Antigravity and Cursor (Grok Build) replies, effort limits, local flow checks, Hueman identity and GitHub roadmap reconciliation",
-        "status": "draft-pr-open",
-        "review_note": "Draft #467 returns the integration to #465. All eight original Todo candidates are listed. No board edits or dispatch by this branch. A separate Hermes acknowledgement for this return remains unverified.",
+        "status": "integration-verified",
+        "review_note": "PR #467 returns the integration to #465. GitHub owns the current review and merge state. All eight original Todo candidates are listed. No board changes or dispatch. A separate Hermes acknowledgement remains unverified.",
         "owner_decisions": {
           "client_integration": {
             "decided": "2026-12-13",
-            "delivery": "Push the review branch and open a draft PR against main. Keep the five inherited failures visible. No merge, deployment or board edits."
+            "delivery": "Push the review branch and open a draft PR against main. Keep the five inherited failures visible. No merge, deployment or board edits.",
+            "readiness": "Fix the five inherited failures and Antigravity budget, test the live client flows and prepare #467 for review and squash integration. No merge, deployment or board edits."
           },
           "hueman_reference": {
             "decided": "2026-12-13",
@@ -466,6 +467,8 @@
           "PROJECT.md",
           "scripts/codex-banner.mjs",
           "scripts/codex-flow.mjs",
+          "scripts/antigravity-skills.mjs",
+          "docs/visual/field-atlas-viewport-proof.md",
           ".planning/ROADMAP.md",
           "docs/plans/product-branches/hueman.md"
         ],
@@ -473,13 +476,15 @@
         "reconcile": "npm run --silent codex:reconcile",
         "verification": {
           "observed": "2026-12-13",
-          "local": "351 focused checks passed. Seven stage lookups, five organ routes across seven branches, seven quest arcs, six dependencies, graph checks, type checking and bundle parity passed.",
+          "local": "353 focused tests passed. Seven stage lookups, five organ routes across seven branches, seven quest arcs, six dependencies, graph checks, type checking and bundle parity passed.",
           "hueman": "Workbench 131 passed and one skipped. Type checks, lint, bundle parity and standalone checks passed. Desktop and mobile browser probes resolved all four spellings to one source link, with intake and closeout disabled and no writes. The fresh Swift fixture verified the URL, aliases and absence of a runtime join.",
-          "suite": "Baseline on main passed 2818, failed 5 and skipped 9. The same three viewport evidence failures and two privacy failures appeared at 108f30d9. See draft #467 for totals at the published head. No evidence refreshed or checks waived.",
-          "reconciliation": "Rechecked Project 14 on 2026-12-13. All 29 open issues and eight children of #458 were present. All 11 original PR references still matched. The new draft #467 is outside the #466 snapshot, so reconciliation reports a PR change with exit 3. The #419 thread remains open.",
-          "clients": "The bundled Codex prompt renderer included the current worktree and the three commands once each. Antigravity loaded the root AGENTS.md. Cursor (Grok Build) showed the same rule and four user hooks. Both editors showed the review branch. No external model prompts sent."
+          "suite": "Main had three viewport and two privacy failures. All five now pass. Full suite ran 2861 tests with 2852 passing, nine skipped and zero failures. No scanner or proof requirement was relaxed.",
+          "reconciliation": "Project 14 included all 29 open issues and eight children of #458. The 11 #466 references still matched. The check returned 3 because #467 is new since review. The unresolved #419 thread belongs to that PR.",
+          "clients": "Codex in the current app and fresh Antigravity and Cursor (Grok Build) conversations checked bff98544b16a. All three agreed on routes, graph checks, the 73 action and 77 display records, Project 14 and #467. Codex and Cursor hook profiles matched. Antigravity uses project instructions only. The direct Cursor command recovered after restoring dropped empty helper resets only in local Git metadata reads. No persisted Git or credential changes.",
+          "antigravity_budget": "On this checkout, node scripts/antigravity-skills.mjs --write kept the 14 managed skills and workspace entries. Antigravity reported 9231 skill tokens plus 441 tool tokens, down from 40587 combined to 9672 of 20000, with zero budget exclusions instead of 84. The manifest is ignored and local to each checkout.",
+          "viewport": "The Gate graph selector now meets the 44px minimum. All 48 browser captures verify against the 21 source bindings at a04179767c8f689b46a56feaf8498d88d32dbb16. Drift audit passed. Separate release qualification remains held for 32 of 43 retained behaviors. See docs/visual/field-atlas-viewport-proof.md for the source commit fetch after squash."
         },
-        "limits": "No registered execution or parallel work inferred. Antigravity uses workspace rules only. Its separate skills budget excluded 84 entries. The project command requires no skill launch. Hueman remains a display record outside the 73 reviewed actions. Website and release unverified.",
+        "limits": "Hook profiles do not prove event execution. No dispatch, registered run, tenant execution, independent review of #467 or deployment is claimed. Hueman remains a display record with no confirmed site or release.",
         "hermes_handoff": {
           "repository": "Sheshiyer/cambium",
           "project": 14,
@@ -727,7 +732,8 @@
           "base": "0382f04a244a3052398cf0216747b220fff91a51",
           "target": "main",
           "return_issue": 465,
-          "delivery": "draft",
+          "delivery": "prepared-for-review",
+          "verified_implementation": "bff98544b16a150f469d70c960c716987f82a828",
           "implementation": "c8a0c75258c85780ef27fb3589ad744ff9c3bcdf",
           "first_review": "Independent #419 review completed before creating this branch. No review of this branch is implied.",
           "pr": 467,
