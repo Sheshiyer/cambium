@@ -1514,9 +1514,9 @@ test('DOCS-03 / D-03: live STATE preserves archived v0.4 and one coherent gated 
   assert.match(frontmatter, /^stopped_at: Phase 9 plan ready; collector implementation and authenticated inventory remain$/m);
   assert.match(frontmatter, /^\s+total_phases: 3$/m);
   assert.match(frontmatter, /^\s+completed_phases: 1$/m);
-  assert.match(frontmatter, /^\s+total_plans: 2$/m);
+  assert.match(frontmatter, /^\s+total_plans: 5$/m);
   assert.match(frontmatter, /^\s+completed_plans: 1$/m);
-  assert.match(frontmatter, /^\s+percent: 33$/m);
+  assert.match(frontmatter, /^\s+percent: 20$/m);
 
   assert.match(state, /^\*\*Current focus:\*\* Review the reconciled source and implement the planned exact read-only `9d9d` inventory tooling while\npreserving verified Thoughtseed Labs production authority\.$/m);
   assert.match(state, /^Phase: 9 of 10 \(Source Inventory and Classification\)$/m);
@@ -1553,6 +1553,29 @@ test('DOCS-03 / D-03: live STATE preserves archived v0.4 and one coherent gated 
     assert.match(requirements, new RegExp(`^\\| ${requirement} \\| Phase 7 \\| Complete \\|$`, 'm'));
     assert.match(requirements, new RegExp(`^- \\[x\\] \\*\\*${requirement}\\*\\*`, 'm'));
   }
+});
+
+test('RETIRE-01 records the window before the independent retirement decision', () => {
+  const plan = read('.planning/phases/10-allowlisted-reconciliation-and-retirement/10-03-PLAN.md');
+  const tasks = plan.match(/<task [^>]+>[\s\S]*?<\/task>/g) ?? [];
+  const windowGate = tasks.findIndex(task => task.includes('id="approve-rollback-window"'));
+  const retirementGate = tasks.findIndex(task => task.includes('id="approve-destructive-retirement"'));
+  assert.ok(windowGate >= 0);
+  assert.match(tasks[windowGate], /^<task type="checkpoint:decision" gate="blocking">/);
+  assert.equal(retirementGate, windowGate + 2, 'persist the window between the two decisions');
+
+  const record = tasks[windowGate + 1];
+  const receipt = 'docs/evidence/cambium-cloudflare-rollback-window-phase-10.v1.json';
+  assert.match(record, /^<task type="auto">/);
+  assert.ok(record.includes(`<files>${receipt}</files>`));
+  assert.ok(record.includes(`--verify-receipt ${receipt}`));
+  assert.match(tasks[retirementGate], /^<task type="checkpoint:decision" gate="blocking">/);
+  assert.ok(tasks[retirementGate].includes('id="decline-destructive-retirement"'));
+  assert.ok(!tasks[retirementGate].includes('<files>'), 'the decision itself must not write a receipt');
+  const execution = tasks[retirementGate + 1];
+  assert.match(execution, /<action>[^<]*approve-destructive-retirement/);
+  assert.match(execution, /<files>[^<]*10-03-OWNER-AUTHORIZATION\.json/);
+  assert.doesNotMatch(execution, /<files>[^<]*rollback-window/, 'retirement must not rewrite the window');
 });
 
 test('Labs consolidation planning keeps production and legacy authority separate', () => {

@@ -4,14 +4,14 @@ milestone: v0.5
 milestone_name: Thoughtseed Labs Consolidation and Governed 9d9d Retirement
 status: Active
 stopped_at: Phase 9 plan ready; collector implementation and authenticated inventory remain
-last_updated: "2026-09-27T19:45:00.000Z"
-last_activity: 2026-09-27 — Local branch reconciliation and deterministic source verification; no live inventory
+last_updated: "2026-12-12T18:04:34Z"
+last_activity: 2026-12-12 — Corrected Phase 10 rollback ordering. Phase 9 remains first.
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 2
+  total_plans: 5
   completed_plans: 1
-  percent: 33
+  percent: 20
 ---
 
 # Project State
@@ -33,7 +33,7 @@ preserving verified Thoughtseed Labs production authority.
 Phase: 9 of 10 (Source Inventory and Classification)
 Plan: 09-01 executable plan present; Task 1 implementation and authenticated read checkpoint not executed
 Status: Active
-Last activity: 2026-09-27 — Reconciled local source candidates; Phase 9 plan retained with implementation and live evidence unclaimed
+Last activity: 2026-12-12 — Plan 10-03 records the approved window before the retirement decision. All Phase 9 and Phase 10 requirements remain held.
 
 ## Accumulated Context
 
@@ -46,6 +46,8 @@ Last activity: 2026-09-27 — Reconciled local source candidates; Phase 9 plan r
 - Exact key and digest evidence must precede any source-object allowlist.
 - Matching objects are skipped, target-newer objects are preserved, digest
   conflicts stop, and derived projections are rebuilt from provenance.
+- Phase 10 copy approval cannot authorize retirement; RETIRE-01 requires a
+  separate rollback window and destructive founder gate.
 - The Telegram promotion branch remains an independent PR candidate.
 - The admission branch stays held until the project manifest and enrollment
   identity are regenerated together.
@@ -55,11 +57,12 @@ Last activity: 2026-09-27 — Reconciled local source candidates; Phase 9 plan r
 ### Pending Todos
 
 - Implement and synthetically verify Phase 9 Task 1, then obtain the exact authenticated source/target inventory authorization before live reads.
-- Keep Phase 10 copy and retirement work held behind separate approval.
+- Keep Phase 10 copy, parity, and retirement execution held until Phase 9 succeeds and each plan's founder gate is claimed.
 
 ### Blockers/Concerns
 
 - Exact source-only R2 keys and digests are not yet available.
+- Current Phase 9 repository receipt is a Task-1 placeholder; it cannot seed a Phase 10 allowlist.
 - Current bucket totals are observations, not a transfer manifest.
 - Cloudflare writes, deploys, DNS, Access, tunnels, traffic, copy, deletion,
   retirement, and merge remain separately gated.
@@ -77,7 +80,7 @@ Last activity: 2026-09-27 — Reconciled local source candidates; Phase 9 plan r
 
 ## Session Continuity
 
-Last session: 2026-09-27
+Last session: 2026-12-12
 Stopped at: Phase 9 plan ready; collector implementation and authenticated inventory remain
 Resume file: .planning/STATE.md
 
