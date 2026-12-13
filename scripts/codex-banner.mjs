@@ -195,7 +195,7 @@ function flowLines(flow) {
     } else lines.push('**Hermes handoff** · held · verify request and original issue');
     const prs = gh.prs;
     if (prs?.status === 'read') {
-      lines.push([`**PR review** · ${prs.count} open`, prs.mainChanged ? 'main changed' : 'main unchanged',
+      lines.push([`**PR review** · ${prs.count} open`, `main ${prs.mainState} · ${prs.mainOid.slice(0, 12)}`,
         'changed or no longer open ' + numbers(prs.changed), 'new since review ' + numbers(prs.added),
         'conflicts ' + numbers(prs.conflicts), 'unresolved threads on ' + numbers(prs.unresolved),
         ...(prs.unknown.length ? ['merge state unknown ' + numbers(prs.unknown)] : [])].join(' · '));

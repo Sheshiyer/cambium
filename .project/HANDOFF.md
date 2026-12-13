@@ -10,6 +10,26 @@ Search a specific historical heading only to resolve a missing fact.
 ISA and GSD retain acceptance and planning authority.
 Historical commands and completion claims are not fresh approvals.
 
+## 2026-12-13 · Recheck the handoff after a squash
+
+Run `npm run --silent codex:reconcile -- --phase verify` on current main.
+The #466 comparison retains `59179fbccea8` as its baseline. Check the
+reported live revision, all PR changes and #458 child coverage before
+returning to #465. Refresh the reviewed set when it changes. A later
+squash alone requires no new commit to the handoff.
+
+## 2026-12-13 · [#467](https://github.com/Sheshiyer/cambium/pull/467) squash and roadmap check
+
+Main `59179fbccea8` has the same tree as the reviewed head `cf12dbcd08e7`.
+The merged suite passed 2,852 tests with nine skipped. Codex, Antigravity
+and Cursor (Grok Build) verified the local flow and all 29 open issues on
+Project 14. Each reported the prior main comparison with exit 3.
+
+The refreshed comparison in `continuations.temperance_architecture.cambium_codex_banner`
+retains all eleven PRs. #397, #420, #423 and #429 conflict. #419 still needs
+revision. Return evidence through #465 without redispatch. All eight Todo
+proposals are already listed. No issue or board status changed.
+
 ## 2026-12-13 · [#467](https://github.com/Sheshiyer/cambium/pull/467) integration checks
 
 At `bff98544b16a` all five inherited failures passed. The suite had 2,852

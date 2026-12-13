@@ -91,6 +91,12 @@ dependencies and evidence. Codex returns results on the original work reference.
 Hermes reconciles the issue and board. Dots handles exceptions. This cross-link
 leaves the Phase 9 sequence and ISA acceptance criteria unchanged.
 
+[Client verification](https://github.com/Sheshiyer/cambium/pull/467) landed
+in [`59179fbc`](https://github.com/Sheshiyer/cambium/commit/59179fbccea82b9593e5e96d179620d246401c19).
+All eight children remain open. Briefing measurement follows verified access.
+The pilot depends on confirming the saved direction and the handoff. See the
+[project handoff](../.project/HANDOFF.md) for the post-merge comparison.
+
 ## 2026-09-27 source convergence
 
 Local source work combines messaging readiness, read-only Plexus graph references, learning doctrine, Iverif draft composition/GTM contracts, website intake, mail MCP, visual provenance, and the reviewed system field guide. See [branch reconciliation](./RECONCILIATION-2026-09-27.md) for integrated, superseded, and held lineages. v0.5 remains active with Phase 9/10 external evidence incomplete.

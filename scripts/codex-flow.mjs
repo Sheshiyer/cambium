@@ -49,10 +49,12 @@ function reader(root, client) {
   return async (tool, args) => {
     try {
       const metadata = tool === 'git' && client === 'cursor' &&
-        (isDeepStrictEqual(args, ['remote', 'get-url', 'origin']) || isDeepStrictEqual(args, ['rev-parse', 'HEAD']));
+        (isDeepStrictEqual(args, ['remote', 'get-url', 'origin']) || isDeepStrictEqual(args, ['rev-parse', 'HEAD']) ||
+          args[0] === 'merge-base');
       const { stdout } = await exec(tool, args, { cwd: root, timeout: 15_000, maxBuffer: 1024 * 1024,
         env: { ...(metadata ? cursorGitEnv(process.env) : process.env),
-          GH_HOST: 'github.com', GH_PROMPT_DISABLED: '1', GIT_OPTIONAL_LOCKS: '0' } });
+          GH_HOST: 'github.com', GH_PROMPT_DISABLED: '1', GIT_OPTIONAL_LOCKS: '0',
+          GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1' } });
       return stdout.trim();
     } catch { return null; }
   };
@@ -207,6 +209,24 @@ export function reconcileHandoff(request, issues, result) {
     outside: result.unlisted.filter(n => !ids.includes(n)) };
 }
 
+// A handoff cannot pin its own squash. Prove baseline <= live main <= checkout
+// using local history, even when the live tip still matches the saved baseline.
+async function compareMain(baseline, branch, run) {
+  const tip = branch?.target?.oid;
+  const oid = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
+  if (!branch?.name || !oid(baseline) || !oid(tip)) return null;
+  if (branch.name !== 'main') return 'default branch changed';
+  if (tip !== baseline) {
+    const common = await run('git', ['merge-base', baseline, tip]);
+    if (!oid(common)) return null;
+    if (common !== baseline) return 'history diverged';
+  }
+  const local = await run('git', ['merge-base', tip, 'HEAD']);
+  if (!oid(local)) return null;
+  if (local !== tip) return 'missing from checkout';
+  return tip === baseline ? 'unchanged' : 'advanced';
+}
+
 // One metadata-only read of the original PR stack. Never infer approval
 // from a stable head, a merge calculation or a resolved thread.
 export async function reviewPins(review, run) {
@@ -227,8 +247,10 @@ export async function reviewPins(review, run) {
     const live = new Map(rows.map(row => [row.number, row]));
     if (result.errors?.length || saved.size !== review.changes.length || live.size !== rows.length ||
         live.size !== pullRequests.totalCount || ![...saved.keys(), ...live.keys()].every(n => Number.isSafeInteger(n) && n > 0) ||
-        !defaultBranchRef.target.oid || rows.some(r => r.reviewThreads.pageInfo.hasNextPage !== false ||
+        rows.some(r => r.reviewThreads.pageInfo.hasNextPage !== false ||
           r.reviewThreads.nodes.some(t => typeof t.isResolved !== 'boolean'))) return unavailable;
+    const mainState = await compareMain(review.main, defaultBranchRef, run);
+    if (!mainState) return unavailable;
     const changed = [...saved].filter(([number, pin]) => {
       const row = live.get(number);
       const base = pin.base === 'main' ? 'main' : live.get(Number(/^#(\d+)$/.exec(pin.base)?.[1]))?.headRefName;
@@ -236,7 +258,7 @@ export async function reviewPins(review, run) {
         row.headRefOid !== pin.head || row.changedFiles !== pin.files;
     }).map(([number]) => number);
     return { status: 'read', count: live.size, changed, added: [...live.keys()].filter(n => !saved.has(n)),
-      mainChanged: defaultBranchRef.name !== 'main' || defaultBranchRef.target.oid !== review.main,
+      mainState, mainOid: defaultBranchRef.target.oid,
       conflicts: rows.filter(r => r.mergeable === 'CONFLICTING').map(r => r.number),
       unknown: rows.filter(r => !['MERGEABLE', 'CONFLICTING'].includes(r.mergeable)).map(r => r.number),
       unresolved: rows.filter(r => r.reviewThreads.nodes.some(t => !t.isResolved)).map(r => r.number) };
@@ -292,7 +314,8 @@ export async function readGitHub(packet, origin, roadmap, run, request, review) 
     const prs = review && review.return_issue === handoff.returnIssue &&
       families.some(f => f.parent === request?.parent_issue && f.childIds?.includes(review.issue))
       ? await reviewPins(review, run) : undefined;
-    const staleReview = !!review && (prs?.status !== 'read' || prs.mainChanged || prs.changed.length > 0 || prs.added.length > 0);
+    const staleReview = prs?.status !== 'read' || !['unchanged', 'advanced'].includes(prs.mainState) ||
+      prs.changed.length > 0 || prs.added.length > 0;
     return { ...report, handoff, prs, gaps: boardGaps || handoff.status !== 'read' || handoff.unavailable.length > 0 || staleReview };
   } catch { return { status: 'GitHub unavailable' }; }
 }

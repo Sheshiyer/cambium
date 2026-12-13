@@ -435,13 +435,15 @@
       "cambium_codex_banner": {
         "updated": "2026-12-13",
         "scope": "Codex, Antigravity and Cursor (Grok Build) replies, effort limits, local flow checks, Hueman identity and GitHub roadmap reconciliation",
-        "status": "integration-verified",
-        "review_note": "PR #467 returns the integration to #465. GitHub owns the current review and merge state. All eight original Todo candidates are listed. No board changes or dispatch. A separate Hermes acknowledgement remains unverified.",
+        "status": "merged-reconciled",
+        "review_note": "Squash #467 is on main. The merged clients reported the changed main revision. The subsequent comparison below covers #466 and returns to #465. No issue or board status changes were needed.",
         "owner_decisions": {
           "client_integration": {
             "decided": "2026-12-13",
             "delivery": "Push the review branch and open a draft PR against main. Keep the five inherited failures visible. No merge, deployment or board edits.",
-            "readiness": "Fix the five inherited failures and Antigravity budget, test the live client flows and prepare #467 for review and squash integration. No merge, deployment or board edits."
+            "readiness": "Fix the five inherited failures and Antigravity budget, test the live client flows and prepare #467 for review and squash integration. No merge, deployment or board edits.",
+            "merge": "Squash #467, verify merged main in all three clients and reconcile issues with Project 14. No other PR disposition was requested.",
+            "handoff": "Merge the reconciliation handoff and verify exit 0 on the resulting main in Codex, Antigravity and Cursor (Grok Build). Preserve the PR comparison across later main advances."
           },
           "hueman_reference": {
             "decided": "2026-12-13",
@@ -472,19 +474,19 @@
           ".planning/ROADMAP.md",
           "docs/plans/product-branches/hueman.md"
         ],
-        "next_command": "npm run --silent codex:check",
+        "next_command": "npm run --silent codex:reconcile -- --phase verify",
         "reconcile": "npm run --silent codex:reconcile",
         "verification": {
           "observed": "2026-12-13",
           "local": "353 focused tests passed. Seven stage lookups, five organ routes across seven branches, seven quest arcs, six dependencies, graph checks, type checking and bundle parity passed.",
           "hueman": "Workbench 131 passed and one skipped. Type checks, lint, bundle parity and standalone checks passed. Desktop and mobile browser probes resolved all four spellings to one source link, with intake and closeout disabled and no writes. The fresh Swift fixture verified the URL, aliases and absence of a runtime join.",
-          "suite": "Main had three viewport and two privacy failures. All five now pass. Full suite ran 2861 tests with 2852 passing, nine skipped and zero failures. No scanner or proof requirement was relaxed.",
-          "reconciliation": "Project 14 included all 29 open issues and eight children of #458. The 11 #466 references still matched. The check returned 3 because #467 is new since review. The unresolved #419 thread belongs to that PR.",
-          "clients": "Codex in the current app and fresh Antigravity and Cursor (Grok Build) conversations checked bff98544b16a. All three agreed on routes, graph checks, the 73 action and 77 display records, Project 14 and #467. Codex and Cursor hook profiles matched. Antigravity uses project instructions only. The direct Cursor command recovered after restoring dropped empty helper resets only in local Git metadata reads. No persisted Git or credential changes.",
-          "antigravity_budget": "On this checkout, node scripts/antigravity-skills.mjs --write kept the 14 managed skills and workspace entries. Antigravity reported 9231 skill tokens plus 441 tool tokens, down from 40587 combined to 9672 of 20000, with zero budget exclusions instead of 84. The manifest is ignored and local to each checkout.",
-          "viewport": "The Gate graph selector now meets the 44px minimum. All 48 browser captures verify against the 21 source bindings at a04179767c8f689b46a56feaf8498d88d32dbb16. Drift audit passed. Separate release qualification remains held for 32 of 43 retained behaviors. See docs/visual/field-atlas-viewport-proof.md for the source commit fetch after squash."
+          "suite": "The isolated merged main checkout passed 2852 of 2861 tests, with nine skipped and zero failed. The drift audit, Worker type check, bundle parity, branch loops and eight packet checks passed.",
+          "reconciliation": "The refreshed local handoff returned exit 0 against 59179fbccea8. Project 14 has 57 items. Its 52 Cambium issue rows cover all 29 open issues (25 Todo, four In Progress) and 23 closed issues in Done. No missing, duplicate, conflicting or unknown issue states. All eight children of #458 remain open. Original Todo proposals already listed.",
+          "clients": "On main at 59179fbccea8 the current Codex app and fresh local Antigravity and Cursor (Grok Build) sessions each reported exit 3 for the previous main comparison. All three passed the local checks with seven stage lookups, matching 73 action and 77 display records, and 29 of 29 open issues on the board. Codex and Cursor profiles matched. Antigravity used project instructions with one-time read permissions.",
+          "antigravity_budget": "In the integration checkout before merge, node scripts/antigravity-skills.mjs --write kept the 14 managed skills and workspace entries. Antigravity reported 9231 skill tokens plus 441 tool tokens, down from 40587 combined to 9672 of 20000, with zero budget exclusions instead of 84. The manifest is ignored and local to each checkout.",
+          "viewport": "The Gate graph selector now meets the 44px minimum. All 48 browser captures verify against the 21 source bindings at a04179767c8f689b46a56feaf8498d88d32dbb16. The merged checkout verified the capture commit through refs/pull/467/head. Separate release qualification remains held for 32 of 43 retained behaviors. See docs/visual/field-atlas-viewport-proof.md for the source commit fetch after squash."
         },
-        "limits": "Hook profiles do not prove event execution. No dispatch, registered run, tenant execution, independent review of #467 or deployment is claimed. Hueman remains a display record with no confirmed site or release.",
+        "limits": "The automated code review of #467 reported no findings. No GitHub CI result, independent product acceptance, dispatch, deployment, tenant operation or verified hook execution is inferred. Hueman remains display-only.",
         "hermes_handoff": {
           "repository": "Sheshiyer/cambium",
           "project": 14,
@@ -507,7 +509,7 @@
           "dispatch": false,
           "source_revision": "1a217a4c6792a53481068288905c5104df000f95",
           "branch": "codex/cambium-review-20261213",
-          "evidence": "Project 14 readback on 2026-12-13 showed 57 items, 29 of 29 open issues listed, zero state conflicts and all eight proposed issues in Todo. No further additions proposed. Recheck before acting.",
+          "evidence": "All eight original proposals were already in Todo on the post-merge Project 14 read. No additions, dispatch or status changes. The prior #419 delivery receipt does not acknowledge this #467 return.",
           "request": "Recheck each original issue and Project 14. Consider only still-open issues without a row for Todo. Leave existing statuses intact. Report exceptions and acknowledge in this handoff against #465. No automatic retry, Dots escalation or external delivery.",
           "acknowledgement": "unverified"
         },
@@ -562,15 +564,22 @@
               "owner": "Codex governor and independent reviewer",
               "next": "Return the read-only PR assessment through #465. Recheck changed pins before disposition."
             }
+          ],
+          "in_progress": [
+            371,
+            458,
+            465,
+            466
           ]
         },
         "pr_review": {
           "issue": 466,
           "return_issue": 465,
           "owner": "Codex governor and independent reviewer",
-          "status": "Independent review of #419 complete. Local recommendation to revise. Remaining 10 proposals await independent review.",
-          "main": "0382f04a244a3052398cf0216747b220fff91a51",
-          "scope": "Compared all 11 open PR heads, GitHub bases, changed file counts and review threads against the saved proposals. Conflicts on #397, #420, #423 and #429. No merges, closures or thread changes.",
+          "status": "Four conflicts remain on #397, #420, #423 and #429. #419 still has one open thread and requires revision. Its independent review below was against the earlier main. All dispositions remain pending.",
+          "main": "59179fbccea82b9593e5e96d179620d246401c19",
+          "comparison": "Use this baseline until the reviewed stack changes. Verify its ancestry against live main and the current checkout on each read. An advance does not renew any review or approval.",
+          "scope": "13 December 2026 after #467. Verified all 11 open heads, base names and OIDs, 265 changed-file entries and review thread states. No head, base, path count or conflict flag changed from the saved comparison. No reported checks or formal closing references. #415 still targets #414 and #424 targets #423.",
           "changes": [
             {
               "pr": 391,
@@ -725,21 +734,28 @@
               "command": "node --test --test-name-pattern='^DOCS-03|^RETIRE-01' scripts/infinite-game-anchors.test.mjs"
             },
             "next": "Recheck the revised head against #418 and the open thread before disposition. Leave the PR and thread open."
-          }
+          },
+          "previous_main": "0382f04a244a3052398cf0216747b220fff91a51",
+          "handoff_receipt": "https://github.com/Sheshiyer/cambium/issues/465#issuecomment-7668879161",
+          "review_receipt": "https://github.com/Sheshiyer/cambium/issues/466#issuecomment-7668879502",
+          "return_note": "Hermes confirmed delivery of the earlier #419 revision request. The receipt did not establish a Dots response or clear retirement. Keep the original handoff and do not redispatch."
         },
         "review_branch": {
           "name": "codex/cambium-review-20261213",
           "base": "0382f04a244a3052398cf0216747b220fff91a51",
           "target": "main",
           "return_issue": 465,
-          "delivery": "prepared-for-review",
+          "delivery": "squash-merged",
           "verified_implementation": "bff98544b16a150f469d70c960c716987f82a828",
           "implementation": "c8a0c75258c85780ef27fb3589ad744ff9c3bcdf",
           "first_review": "Independent #419 review completed before creating this branch. No review of this branch is implied.",
           "pr": 467,
           "url": "https://github.com/Sheshiyer/cambium/pull/467",
           "client_implementation": "c751202c2a94dcf131c4e6ab1f16e4b1c925f013",
-          "reconciliation": "1a217a4c6792a53481068288905c5104df000f95"
+          "reconciliation": "1a217a4c6792a53481068288905c5104df000f95",
+          "head": "cf12dbcd08e75584dc7585084e6e1cacdf88ebec",
+          "merged_at": "2026-12-13T13:10:25Z",
+          "merge_commit": "59179fbccea82b9593e5e96d179620d246401c19"
         }
       }
     },

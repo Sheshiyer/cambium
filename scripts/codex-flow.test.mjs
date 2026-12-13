@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSpine, concurrencyLimits, cursorGitEnv, hookStatus, nesting, planningState, portfolioStatus, projectFlow, readGitHub, reconcile, reconcileHandoff, reviewPins, roadmapDependencies, waveWidth } from './codex-flow.mjs';
 import { QUEST_ARC_TEMPLATES as arcs, QUEST_ARC_SPINE as spine } from '../shared/quest-graph-templates.ts';
@@ -109,7 +112,7 @@ test('a changed child list invalidates the saved dependencies and closure alone 
 });
 
 test('PR readback detects retargeted stacks, new heads, missing PRs and incomplete review threads', async () => {
-  const review = { main: 'base', changes: [
+  const review = { main: 'a'.repeat(40), changes: [
     { pr: 9, head: 'first', base: 'main', base_oid: 'old', files: 7 },
     { pr: 10, head: 'second', base: '#9', base_oid: 'first', files: 2 },
   ] };
@@ -117,14 +120,18 @@ test('PR readback detects retargeted stacks, new heads, missing PRs and incomple
     baseRefOid: p.base_oid, baseRefName: p.pr === 9 ? 'main' : 'first', changedFiles: p.files,
     mergeable: p.pr === 9 ? 'CONFLICTING' : 'MERGEABLE',
     reviewThreads: { nodes: [{ isResolved: p.pr === 9 }], pageInfo: { hasNextPage: false } } }));
-  const source = { defaultBranchRef: { name: 'main', target: { oid: 'base' } }, pullRequests: { nodes: rows, totalCount: 2 } };
+  const source = { defaultBranchRef: { name: 'main', target: { oid: review.main } }, pullRequests: { nodes: rows, totalCount: 2 } };
   const read = () => reviewPins(review, async (tool, args) => {
+    if (tool === 'git') {
+      assert.deepEqual(args, ['merge-base', review.main, 'HEAD']);
+      return review.main;
+    }
     assert.equal(tool, 'gh');
     assert.match(args[3], /^query=query /);
     assert.doesNotMatch(args[3], /mutation|comments|body/);
     return JSON.stringify({ data: { repository: source } });
   });
-  assert.deepEqual(await read(), { status: 'read', count: 2, mainChanged: false, changed: [], added: [],
+  assert.deepEqual(await read(), { status: 'read', count: 2, mainState: 'unchanged', mainOid: review.main, changed: [], added: [],
     unknown: [], conflicts: [9], unresolved: [10] });
   rows[1].baseRefName = 'main';
   rows[0].headRefOid = 'changed';
@@ -188,21 +195,34 @@ test('read only the bound project and children, tolerate missing and inconsisten
   assert.equal((await readGitHub(packet, origin, '#1', run)).status, 'board unavailable');
 });
 
-test('a newly opened PR keeps the review pending after every requested issue reaches Todo', async () => {
+test('a handoff survives successive main squashes but holds stale checkouts, changed history and new PRs', async t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'cambium-review-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+    '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8' }).trim();
+  git('init', '-q', '-b', 'main');
+  const commit = subject => {
+    git('commit', '-q', '--allow-empty', '-m', subject);
+    return git('rev-parse', 'HEAD');
+  };
+  const parent = commit('earlier main');
+  const baseline = commit('reviewed main');
+  const branch = { name: 'main', target: { oid: commit('squash handoff') } };
   const open = issues.filter(item => item.state === 'OPEN');
   const pin = { pr: 9, head: 'first', base: 'main', base_oid: 'base', files: 7 };
-  const review = { issue: 4, return_issue: 2, main: 'base', changes: [pin] };
+  const review = { issue: 4, return_issue: 2, main: baseline, changes: [pin] };
   const nodes = [9, 10].map(number => ({
     number, headRefOid: number === 9 ? 'first' : 'new', baseRefOid: 'base', baseRefName: 'main', changedFiles: 7,
     mergeable: 'MERGEABLE', reviewThreads: { nodes: [], pageInfo: { hasNextPage: false } },
   }));
-  const run = async (_, args) => {
+  const run = async (tool, args) => {
+    if (tool === 'git' && args[0] === 'merge-base') return git(...args);
     if (args[0] === 'issue') return JSON.stringify(issues);
     if (args[1] === 'view') return JSON.stringify({ ...project, id: 'test', items: { totalCount: 3 }, public: false, closed: false });
     if (args[1] === 'item-list') return JSON.stringify({ totalCount: 3, items:
       open.map(item => ({ content: { ...item, type: 'Issue', repository: repo }, status: 'Todo' })) });
     if (args[1] === 'graphql') return JSON.stringify({ data: { repository: {
-      defaultBranchRef: { name: 'main', target: { oid: 'base' } }, pullRequests: { nodes, totalCount: nodes.length },
+      defaultBranchRef: branch, pullRequests: { nodes, totalCount: nodes.length },
     } } });
     if (args[1] === '--method' && args[2] === 'GET') return JSON.stringify(open.slice(1));
     throw Error('unexpected operation');
@@ -216,6 +236,32 @@ test('a newly opened PR keeps the review pending after every requested issue rea
   assert.equal(result.gaps, true);
   nodes.pop();
   assert.equal((await read()).gaps, false);
+  branch.target.oid = commit('next squash');
+  commit('local review branch');
+  const current = await read();
+  assert.equal(current.gaps, false);
+  assert.equal(current.prs.mainState, 'advanced');
+  assert.equal(current.prs.mainOid, branch.target.oid);
+  nodes[0].baseRefOid = 'changed';
+  assert.equal((await read()).gaps, true);
+  nodes[0].baseRefOid = 'base';
+  branch.name = 'replacement';
+  assert.equal((await read()).gaps, true);
+  branch.name = 'main';
+  git('switch', '-q', '--detach', baseline);
+  const behind = await read();
+  assert.equal(behind.gaps, true);
+  assert.equal(behind.prs.mainState, 'missing from checkout');
+  git('switch', '-q', '--detach', parent);
+  branch.target.oid = commit('different history');
+  const diverged = await read();
+  assert.equal(diverged.gaps, true);
+  assert.equal(diverged.prs.mainState, 'history diverged');
+  branch.target.oid = '--help';
+  assert.equal((await read()).prs.status, 'unavailable');
+  branch.target.oid = baseline;
+  review.main = null;
+  assert.equal((await read()).prs.status, 'unavailable');
 });
 
 test('a redacted item makes coverage partial and a known foreign issue never counts locally', async () => {
