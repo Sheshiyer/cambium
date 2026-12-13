@@ -265,15 +265,15 @@ export async function readGitHub(packet, origin, roadmap, run, request, review) 
     if (result.status !== 'read') return result;
     const parents = result.linked.filter(n => !result.missing.includes(n)).slice(0, 3);
     const families = await Promise.all(parents.map(n => family(n, rows, board, run)));
-    const gaps = !result.linked.length || [result.mismatched, result.unlisted, result.unknown, result.missing].some(rows => rows.length)
+    const boardGaps = !result.linked.length || [result.mismatched, result.unlisted, result.unknown, result.missing].some(rows => rows.length)
       || families.some(f => f.status !== 'read' || f.missing.length || (f.parentClosed && f.open));
-    const report = { ...result, number: project.number, families, gaps };
+    const report = { ...result, number: project.number, families, boardGaps };
     const handoff = reconcileHandoff(request, rows, report);
     const prs = review && review.return_issue === handoff.returnIssue &&
       families.some(f => f.parent === request?.parent_issue && f.childIds?.includes(review.issue))
       ? await reviewPins(review, run) : undefined;
     const staleReview = !!review && (prs?.status !== 'read' || prs.mainChanged || prs.changed.length > 0 || prs.added.length > 0);
-    return { ...report, handoff, prs, gaps: gaps || handoff.status !== 'read' || handoff.unavailable.length > 0 || staleReview };
+    return { ...report, handoff, prs, gaps: boardGaps || handoff.status !== 'read' || handoff.unavailable.length > 0 || staleReview };
   } catch { return { status: 'GitHub unavailable' }; }
 }
 

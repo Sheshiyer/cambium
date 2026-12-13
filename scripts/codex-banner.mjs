@@ -176,7 +176,7 @@ function flowLines(flow) {
   const source = gh?.status === 'read' ? `${gh.tracked}/${gh.open} open issues on board · ${gh.board} items` : gh?.status || cached;
   const lines = [`**Planning** · ISA ${flow.isa ? 'present' : NA} · GSD ${current} · wave ${flow.wave} · ${project} · ${source}`];
   if (gh?.status === 'read') {
-    lines.push(`**Reconcile** · ${gh.gaps ? 'gaps found' : 'aligned'} · missing from board ${numbers(gh.unlisted)} · state conflicts ${numbers(gh.mismatched)} · unknown status ${numbers(gh.unknown)}`,
+    lines.push(`**Reconcile** · ${gh.boardGaps ? 'board gaps found' : 'board aligned'} · missing from board ${numbers(gh.unlisted)} · state conflicts ${numbers(gh.mismatched)} · unknown status ${numbers(gh.unknown)}`,
       `**Roadmap** · in progress ${numbers(gh.active)} · local links ${numbers(gh.linked)} · unresolved ${numbers(gh.missing)}`);
     for (const row of gh.families) {
       const state = row.status === 'read' ? `${row.open}/${row.total} children open ${numbers(row.openIds)} · missing from board ${numbers(row.missing)}` : NA;
@@ -196,7 +196,7 @@ function flowLines(flow) {
     const prs = gh.prs;
     if (prs?.status === 'read') {
       lines.push([`**PR review** · ${prs.count} open`, prs.mainChanged ? 'main changed' : 'main unchanged',
-        'changed or no longer open ' + numbers(prs.changed), 'new ' + numbers(prs.added),
+        'changed or no longer open ' + numbers(prs.changed), 'new since review ' + numbers(prs.added),
         'conflicts ' + numbers(prs.conflicts), 'unresolved threads on ' + numbers(prs.unresolved),
         ...(prs.unknown.length ? ['merge state unknown ' + numbers(prs.unknown)] : [])].join(' · '));
     } else lines.push('**PR review** · unavailable');

@@ -157,7 +157,9 @@ This command neither sends messages nor writes to GitHub.
 Partial reads stay unavailable. Both checks display
 portfolio pin drift separately from graph validity. Exit 0 means the requested
 checks passed, 1 means a failed check or incomplete read, 2 means invalid
-arguments, and 3 reports board or portfolio gaps during reconciliation.
+arguments, and 3 reports board, handoff, PR or portfolio gaps during
+reconciliation. A new draft can change the PR list while the board remains
+aligned. A listed issue never reappears as a new Todo candidate on that read.
 Hermes owns board updates.
 
 ## Graph and sapling tooling

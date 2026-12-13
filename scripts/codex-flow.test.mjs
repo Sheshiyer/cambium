@@ -176,6 +176,7 @@ test('read only the bound project and children, tolerate missing and inconsisten
   const roadmap = '## GitHub roadmap\n#1';
   const result = await readGitHub(packet, origin, roadmap, run, request);
   assert.equal(result.status, 'read');
+  assert.equal(result.boardGaps, true);
   assert.equal(result.gaps, true);
   assert.equal(result.families[0].open, 1);
   assert.deepEqual(result.handoff.candidates, [4]);
@@ -184,6 +185,36 @@ test('read only the bound project and children, tolerate missing and inconsisten
   assert.equal((await readGitHub(packet, origin, roadmap, run)).families[0].status, 'unavailable');
   observed = project.url.replace('/users/', '/orgs/');
   assert.equal((await readGitHub(packet, origin, '#1', run)).status, 'board unavailable');
+});
+
+test('a newly opened PR keeps the review pending after every requested issue reaches Todo', async () => {
+  const open = issues.filter(item => item.state === 'OPEN');
+  const pin = { pr: 9, head: 'first', base: 'main', base_oid: 'base', files: 7 };
+  const review = { issue: 4, return_issue: 2, main: 'base', changes: [pin] };
+  const nodes = [9, 10].map(number => ({
+    number, headRefOid: number === 9 ? 'first' : 'new', baseRefOid: 'base', baseRefName: 'main', changedFiles: 7,
+    mergeable: 'MERGEABLE', reviewThreads: { nodes: [], pageInfo: { hasNextPage: false } },
+  }));
+  const run = async (_, args) => {
+    if (args[0] === 'issue') return JSON.stringify(issues);
+    if (args[1] === 'view') return JSON.stringify({ ...project, id: 'test', items: { totalCount: 3 }, public: false, closed: false });
+    if (args[1] === 'item-list') return JSON.stringify({ totalCount: 3, items:
+      open.map(item => ({ content: { ...item, type: 'Issue', repository: repo }, status: 'Todo' })) });
+    if (args[1] === 'graphql') return JSON.stringify({ data: { repository: {
+      defaultBranchRef: { name: 'main', target: { oid: 'base' } }, pullRequests: { nodes, totalCount: nodes.length },
+    } } });
+    if (args[1] === '--method' && args[2] === 'GET') return JSON.stringify(open.slice(1));
+    throw Error('unexpected operation');
+  };
+  const read = () => readGitHub(packet, origin, '## GitHub roadmap\n#1', run, request, review);
+  const result = await read();
+  assert.equal(result.boardGaps, false);
+  assert.deepEqual(result.handoff.candidates, []);
+  assert.deepEqual(result.handoff.listed, [4]);
+  assert.deepEqual(result.prs.added, [10]);
+  assert.equal(result.gaps, true);
+  nodes.pop();
+  assert.equal((await read()).gaps, false);
 });
 
 test('a redacted item makes coverage partial and a known foreign issue never counts locally', async () => {
