@@ -17,7 +17,7 @@ before replacement, and restores it if final publication fails. Historical
 
 Each frame binds the rendered PAGE, committed source files, instruction digest,
 exact CSS viewport/PNG dimensions, image bytes and actual browser assertions.
-Header separation, visible text bounds, accessible control names, minimum44px
+Header separation, visible text bounds, accessible control names, minimum 44px
 controls, modal containment, source/authority labels and retired-surface absence
 are observed in the browser. Console errors, uncaught exceptions, failed requests
 and bad responses fail the capture; software WebGL warnings are counted. Native
@@ -31,10 +31,20 @@ are exercised. Input hashes and method counters are retained. Proposal POSTs are
 read-only; decision/renewal and unexpected requests are denied and fail evidence.
 There is no production identity, credential, D1 owner, graph mutation or execution.
 
-The current source matrix has 44frames: responsive entry/world/chart/Departments,
+The 48 source frames cover responsive entry, world, chart and Departments views,
 source directory/folios, held and verified-empty Gate states, exact complete
 proposal reviews, separate approval preflights, inspection back/close, and local
 visits in both unavailable and available source-read contexts.
+
+The checker reads the recorded source commit locally and never fetches it.
+For this capture, a shallow checkout or a squash of [#467](https://github.com/Sheshiyer/cambium/pull/467)
+may lack the original commit. From a clone of `Sheshiyer/cambium`, fetch the
+review history once and verify the recorded commit before running the audit.
+
+```sh
+git fetch --no-tags origin refs/pull/467/head
+git cat-file -e 'a04179767c8f689b46a56feaf8498d88d32dbb16^{commit}'
+```
 
 `npm run drift:audit` validates fresh source artifacts plus every immutable legacy
 image/step/identity. `npm run proof:field-atlas:check` is the **strict qualification
