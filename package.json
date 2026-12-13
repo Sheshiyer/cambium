@@ -6,6 +6,7 @@
   "type": "module",
   "description": "The on-brand venture operator: composition contracts, tenant runtime, cortex, and constellation visual engine.",
   "scripts": {
+    "cambium": "bun --no-install --no-env-file scripts/codex-banner.mjs",
     "codex:banner": "bun --no-install --no-env-file scripts/codex-banner.mjs",
     "codex:check": "bun --no-install --no-env-file scripts/codex-banner.mjs --check",
     "codex:reconcile": "bun --no-install --no-env-file scripts/codex-banner.mjs --check --github",

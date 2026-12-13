@@ -18,8 +18,8 @@ session migration, or provider change is implied by this packet.
 
 ## Authority and pickup
 
-Codex is the default interactive governor for this repository. Claude,
-OpenCode, and Kimi may pick up the bounded files listed in
+Codex is the default interactive governor for this repository. Antigravity,
+Cursor (Grok Build), Claude, OpenCode and Kimi share the bounded files listed in
 `.project/project.yaml`. OmniRoute may route model calls beneath that
 control rail; it does not own project identity, repository history, native
 sessions, or vault knowledge.
@@ -92,13 +92,35 @@ npm run test
 `npm run test` is the current deterministic verification
 command.
 
-### Codex banner
+### Shared Cambium banner
 
-Use Bun and the installed Temperance reader from this checkout. The banner
-reads the current thread, compares the Codex hook configuration with the
-active profile, and checks the ISA, GSD position, roadmap and cached proposal.
-The host snapshot runs in dry mode. No command here claims work or starts
-a model, skill, worker or scheduled task.
+Open this worktree as the project root. [AGENTS.md](./AGENTS.md) is the
+shared instruction file for [Codex](https://developers.openai.com/codex/guides/agents-md/),
+[Antigravity](https://antigravity.google/docs/rules/) and
+[Cursor / Grok Build](https://docs.grok.com/build/agents-window/rules).
+All three use the same Bun renderer, project snapshot in dry mode, phase map,
+ISA, GSD plan and roadmap. No command here claims work or starts a model,
+skill, worker or scheduled task.
+
+Use the command for the current client. These local checks report project
+readiness. Confirm actual rule pickup in a new conversation separately.
+
+```bash
+npm run --silent cambium -- --client codex --phase verify --check
+npm run --silent cambium -- --client antigravity --phase verify --check
+npm run --silent cambium -- --client cursor --phase verify --check
+```
+
+`grok-build` is an alias for the Cursor editor. The separate Grok terminal
+has its own lifecycle. Codex reads its exact thread and checkout. Cursor
+compares its own hook profile. Antigravity uses project instructions alone.
+The editor commands never read the Codex thread or borrow its thread limits.
+If the editor supplied a tier, `--tier E1` through `--tier E5` preview its
+effort and review requirements. Without verified client concurrency, parallel
+work stays at zero. Missing hooks, credentials or session evidence stay visible.
+
+Omit `--check` for the compact reply. Add `--github` to reconcile on request.
+The existing Codex commands remain available.
 
 ```bash
 npm run --silent codex:banner -- --full
@@ -114,14 +136,14 @@ adds independent review. E5 can split a verified wave up to the smaller
 of the host and project limits, with isolated worktrees and later review.
 The tier never selects the serving model.
 
-`codex:check` runs the Intent Graph, historical Flow, System Atlas and
+`--check` runs the Intent Graph, historical Flow, System Atlas and
 Ecosystem Graph checks. It also validates the branch packets, quest dependency
-spine and organ routes and counts loop boundaries. E3–E5 replies in Verify
-and Learn run these checks automatically through the renderer. Live tenant
+spine and organ routes and counts loop boundaries. Bound E3–E5 Codex replies
+in Verify and Learn run these checks automatically. Live tenant
 progress requires a scoped receipt. `npm run branch-loops:check` reads the
 loop library. Use `branch-loops:write` only to export a local index.
 
-`codex:reconcile` adds authenticated GitHub CLI reads for the bound repository,
+`--github` adds authenticated GitHub CLI reads for the bound repository,
 its private Project and up to three explicit roots in the GitHub roadmap
 section of `.planning/ROADMAP.md`. It compares issue state, board columns
 and child coverage. It matches the dependency map to the current child

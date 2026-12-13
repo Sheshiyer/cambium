@@ -5,6 +5,12 @@ import { join } from 'node:path';
 import { isDeepStrictEqual, promisify } from 'node:util';
 
 const REPO = 'Sheshiyer/cambium';
+// Only clients with an installed Temperance profile have hook evidence.
+export const CLIENTS = {
+  codex: { name: 'Codex', hooks: '.codex/hooks.json' },
+  cursor: { name: 'Cursor / Grok Build', hooks: '.cursor/hooks.json' },
+  antigravity: { name: 'Antigravity', hooks: null },
+};
 const repoName = origin => /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(origin)?.[1];
 const issueUrl = n => `https://github.com/${REPO}/issues/${n}`;
 const exec = promisify(execFile);
@@ -271,10 +277,11 @@ export async function readGitHub(packet, origin, roadmap, run, request, review) 
   } catch { return { status: 'GitHub unavailable' }; }
 }
 
-export function hookStatus(profile, installed, home) {
-  const expected = profile?.registries?.find(row => row.path === '.codex/hooks.json')?.hooks;
+export function hookStatus(profile, installed, home, path = CLIENTS.codex.hooks) {
+  const rows = Array.isArray(profile?.registries) ? profile.registries.filter(row => row?.path === path) : [];
+  const expected = rows.length === 1 && rows[0].hooks;
   if (profile?.schema !== 'temperance.hook-profile.v1' || profile.status !== 'active' ||
-      !expected || !installed?.hooks || !home) return 'unavailable';
+      !expected || !Object.keys(expected).length || !installed?.hooks || !home) return 'unavailable';
   // Installer expands the account home. Compare the event names, matchers,
   // order, timeouts and commands, without printing commands or private paths.
   const actual = JSON.parse(JSON.stringify(installed.hooks).replaceAll(home + '/', '$HOME/'));
@@ -345,10 +352,13 @@ export async function portfolioStatus(loadPins = () => import('./portfolio-found
 }
 
 export async function projectFlow({ root, home, read }, flags, run = reader(root)) {
+  const client = flags.client ?? 'codex';
   const config = localJson(root, '.planning/config.json');
   let codex;
-  try { codex = globalThis.Bun?.TOML.parse(text(root, '.codex/config.toml')); }
-  catch { /* No native fan-out when the local thread limits are unavailable. */ }
+  if (client === 'codex') {
+    try { codex = globalThis.Bun?.TOML.parse(text(root, '.codex/config.toml')); }
+    catch { /* No native fan-out when the local thread limits are unavailable. */ }
+  }
   const parallel = concurrencyLimits(config, codex);
   const state = text(root, '.planning/STATE.md');
   const roadmap = text(root, '.planning/ROADMAP.md');
@@ -373,10 +383,23 @@ export async function projectFlow({ root, home, read }, flags, run = reader(root
   const cache = sameRepo && cached?.repo === REPO && ['available', 'empty'].includes(cached.availability) &&
     Date.parse(cached.observed_at) <= Date.now() && Date.now() < Date.parse(cached.expires_at) &&
     Array.isArray(cached.issues) && cached.issues.every(validIssue) ? cached.issues.length : null;
-  const hooks = hookStatus(read('.temperance_engine/router/hooks-profile.v1.json'), read('.codex/hooks.json'), home);
+  const path = CLIENTS[client].hooks;
+  const hooks = path ? hookStatus(read('.temperance_engine/router/hooks-profile.v1.json'), read(path), home, path)
+    : 'unverified · project instructions only';
   const local = flags.check ? await checkLocal(root, run) : null;
-  const enabled = codex?.mcp_servers?.['temperance-skills']?.enabled_tools;
-  if (local) local.checks['Route configuration'] = Array.isArray(enabled) && enabled.includes('skills_route');
+  if (local) {
+    // All clients use the same repository entry point. Never treat a Codex
+    // MCP declaration as proof of an editor integration in a different app.
+    const entry = localJson(root, 'package.json')?.scripts?.cambium;
+    const instructions = text(root, 'AGENTS.md');
+    local.checks['Project entry'] = entry === 'bun --no-install --no-env-file scripts/codex-banner.mjs' &&
+      instructions.includes('npm run --silent cambium -- --client ' + client);
+    if (path) local.checks['Hook profile'] = hooks === 'matched';
+    if (client === 'codex') {
+      const enabled = codex?.mcp_servers?.['temperance-skills']?.enabled_tools;
+      local.checks['Route configuration'] = isDeepStrictEqual(enabled, ['skills_route']);
+    }
+  }
   const github = await live;
   if (github?.status === 'read') {
     github.dependencies = roadmapDependencies(continuation?.roadmap_review, github.families);

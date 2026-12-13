@@ -26,21 +26,29 @@ authorize relocation, registry writes, session migration, or provider
 changes; those remain manifest-gated. Production deployment remains
 separately owner-approved and rollback-gated.
 
-## Cambium banner in Codex replies
+## Cambium replies in Codex, Antigravity and Cursor (Grok Build)
 
-Show the compact Temperance banner at the top of each visible Codex answer
-unless the user requests a different format. Carry the bound task across
-follow-ups. Use one command from the root that fits the work.
+Show the compact Temperance banner at the top of each visible answer unless
+the user requests a different format. Carry the bound task across follow-ups.
+From the repository root, run only the command for the current client.
 
-- For ordinary replies use `npm run --silent codex:banner`. For local
-  workflow, quest, organ or graph verification use `npm run --silent codex:check`.
-- For requested GitHub, issue or roadmap reconciliation use
-  `npm run --silent codex:reconcile`. It includes the local checks. Follow
-  the original issue, child links and board status through handoff. Return
-  gaps to the owner. Recheck the same references after an authorized change.
-- Append `-- --phase verify` or the actual work phase if work has advanced
-  since pickup. Only registered receipts mark steps complete. Mark transitions
-  briefly in progress updates. Show the full map on request.
+| Current client | Command |
+| --- | --- |
+| Codex app | `npm run --silent cambium -- --client codex` |
+| Antigravity | `npm run --silent cambium -- --client antigravity` |
+| Cursor or Grok Build editor | `npm run --silent cambium -- --client cursor` |
+
+Append `--phase verify` or the actual work phase when known. Use `--check`
+for workflow, quest, organ or graph verification. Add `--github` only for a
+requested issue or roadmap reconciliation. It includes the local checks.
+Follow the original issue, child links and board status through handoff.
+Recheck the same references after an authorized change. Use `--full` on request.
+
+Only registered receipts mark steps complete. A matching hook profile checks
+configuration alone. When an editor supplies a current Alchemy tier, append
+`--tier` with its value for an advisory preview. Codex reads its own binding
+directly. Leave missing session fields unknown. Never copy another client's
+session or pass prompts or session identifiers to the command.
 
 Include phase and Kosha, seven steps, effort, advisory band, launch pool,
 observed model, candidate and mapped agent. Distinguish proposed nested

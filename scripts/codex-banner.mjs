@@ -1,11 +1,11 @@
-// Read-only projection for a Codex reply. The host owns classification and routing.
+// Read-only project projection. The host owns classification and routing.
 import { realpathSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { SYSTEM_ATLAS } from '../shared/cambium-system-atlas.ts';
-import { nesting, projectFlow } from './codex-flow.mjs';
+import { CLIENTS, nesting, projectFlow } from './codex-flow.mjs';
 
 const WORK_OBJECT = 'sapling:cambium';
 const PHASES = ['observe', 'think', 'plan', 'build', 'execute', 'verify', 'learn'];
@@ -20,19 +20,27 @@ const title = value => value.slice(0, 1).toUpperCase() + value.slice(1).toLowerC
 const isPool = value => ['noesis-s', 'noesis-a', 'noesis-free'].includes(value);
 
 export function options(args) {
-  const strings = ['phase', 'capability', 'candidate'];
+  const strings = ['client', 'phase', 'tier', 'capability', 'candidate'];
   const { values } = parseArgs({ args, options: {
     ...Object.fromEntries(strings.map(key => [key, { type: 'string' }])),
     full: { type: 'boolean' }, check: { type: 'boolean' }, github: { type: 'boolean' },
   } });
+  values.client ??= 'codex';
+  if (values.client === 'grok-build') values.client = 'cursor';
+  if (!Object.hasOwn(CLIENTS, values.client)) throw Error('client');
+  if (values.github) values.check = true;
   if (values.phase !== undefined && !PHASES.includes(values.phase)) throw Error('phase');
+  if (values.tier !== undefined && (values.client === 'codex' || !/^E[1-5]$/.test(values.tier))) throw Error('tier');
   if (strings.some(key => values[key] !== undefined && !isName(values[key]))) throw Error('identifier');
   return values;
 }
 
 // Follow PromptProcessing's exact thread and worktree. Never select a recent
 // session by timestamp, print its identifier or carry the raw record forward.
-export function readBinding({ read, readState, thread, root, now }) {
+export function readBinding({ read, readState, thread, root, now }, client = 'codex') {
+  // The editor hook receives a conversation ID, but the app terminal does
+  // not own a Codex thread, even if it inherited the parent's environment.
+  if (client !== 'codex') return {};
   if (typeof thread !== 'string' || !/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/.test(thread)) return {};
   const file = thread + '.json';
   const rail = readState('rail', file);
@@ -204,6 +212,7 @@ function flowLines(flow) {
 
 export function renderReport(host, flags = {}) {
   const { read, route, resolveEffort } = host;
+  const client = flags.client ?? 'codex';
   const source = (name, schema) => {
     const value = read('.temperance_engine/router/' + name + '.json');
     return value?.schema === 'temperance.' + schema ? value : null;
@@ -212,9 +221,10 @@ export function renderReport(host, flags = {}) {
   const stages = source('alchemy-stage-hub-map.v4', 'alchemy-stage-hub-map.v4')?.stages;
   const combos = source('phase-combo-map', 'phase-combo-map.v2');
   const index = read('.agents/skill-clusters/skill-index.json', 4 * 1024 * 1024);
-  const bound = readBinding(host);
-  const run = progress(host.registered);
-  const current = flags.phase ?? bound.phase;
+  const bound = readBinding(host, client);
+  const run = progress(client === 'codex' ? host.registered : undefined);
+  const preview = client !== 'codex' && flags.tier;
+  const current = flags.phase ?? bound.phase ?? (client !== 'codex' ? (flags.check ? 'verify' : 'observe') : undefined);
   const steps = PHASES.map((id, i) => (run.marks[i] || '') + (id === current ? `**${title(id)}**` : title(id)));
   function describe(id, i) {
     const row = ontology?.phases?.[i];
@@ -241,10 +251,10 @@ export function renderReport(host, flags = {}) {
   const registered = checkout === 'verified worktree' && run.summary === 'held · unenrolled-workspace'
     ? 'held · primary checkout required' : run.summary;
   const lines = [
-    `**Cambium · ${flags.phase ? 'work focus · ' : ''}${heading}**`,
+    `**Cambium · ${flags.phase || (current && !bound.phase) ? 'work focus · ' : ''}${heading}**`,
     steps.join(' → '),
-    `**Codex** · pool ${bound.pool || UNKNOWN} · model unknown · phase evidence ${entry} · hooks ${host.flow?.hooks || NA} · checkout ${checkout} · registered run ${registered}`,
-    `**Task** · ${bound.task || NA} · ${effort(combos, bound.tier, resolveEffort, host.flow)}`,
+    `**${CLIENTS[client].name}** · pool ${bound.pool || UNKNOWN} · model unknown · phase evidence ${entry} · hooks ${host.flow?.hooks || NA} · checkout ${checkout} · registered run ${registered}`,
+    `**Task** · ${preview ? 'tier preview' : bound.task || NA} · ${effort(combos, preview || bound.tier, resolveEffort, host.flow)}`,
     row ? `**Advisory** · ${row.role} · ${row.skill}` : '**Advisory** · unavailable',
     ...(flags.check ? [`**Routing** · ${mapped}/7 stage lookups matched · advisory only`] : []),
     ...flowLines(host.flow),
@@ -272,7 +282,7 @@ export function renderReport(host, flags = {}) {
     .map(item => `${item.name} (${item.verb.toLowerCase()})`).join(', ');
   detail.push('', modelMap(host), '', '**Configured references · execution unverified**', '',
     `**Cambium organs** · ${organs('cambium')}  `,
-    '**Expected lifecycle** · Vestibule at startup · PromptProcessing per prompt · SecurityPipeline before tools · Nutrix on verified outcome  ',
+    ...(client === 'codex' ? ['**Expected lifecycle** · Vestibule at startup · PromptProcessing per prompt · SecurityPipeline before tools · Nutrix on verified outcome  '] : []),
     `**Delivery workflows** · ${names(Array.isArray(workflows) && workflows.map(w => w?.id)).join(', ') || NA}  `,
     '**Planning** · GSD · **Acceptance** · ISA.md');
   return { markdown: detail.join('\n'), valid };
@@ -282,7 +292,7 @@ export const renderBanner = (host, flags) => renderReport(host, flags).markdown;
 
 // Only load installed modules from the account's runtime. No server startup,
 // discovery scan, transcript, global last-used model or network fallback.
-async function installed(full) {
+async function installed({ full, client }) {
   const home = userInfo().homedir;
   const root = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
   const load = name => import(join(home, '.temperance_engine/router/', name + '.ts')).catch(() => ({}));
@@ -292,14 +302,14 @@ async function installed(full) {
     catch { return null; }
   }
   const read = (path, limit) => json(join(home, path), limit);
-  const paths = await import(join(home, '.codex/hooks/lib/paths.ts')).catch(() => null);
+  const paths = client === 'codex' ? await import(join(home, '.codex/hooks/lib/paths.ts')).catch(() => null) : null;
   // Only use the Codex path helper when it resolves to the same home as PromptProcessing.
   const stateRoot = paths?.getPaiDir?.() === join(home, '.claude') && paths.getMemoryDir?.();
   const readState = (kind, file) => stateRoot ? json(join(stateRoot, 'STATE', kind, file)) : null;
   const { toolSkillsRoute } = await load('temperance-skills-mcp-server');
   const { resolveEffortContract } = await load('effort-contract');
   const freshSeconds = full ? (await load('hosted-combos-snapshot')).FRESH_S : undefined;
-  const thread = process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID;
+  const thread = client === 'codex' ? process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID : undefined;
   let registered, admission;
   const { createHandsContext, admissionForRepo } = await load('temperance-hands');
   try {
@@ -319,11 +329,11 @@ if (import.meta.main) {
   let flags;
   try { flags = options(process.argv.slice(2)); }
   catch {
-    console.error('Use --full, --check, --github, --phase <step>, --capability <id> or --candidate <id>.');
+    console.error('Use --client codex|cursor|grok-build|antigravity, --phase <step>, --full, --check, --github, --capability <id> or --candidate <id>. Editors can preview --tier E1 through E5.');
     process.exit(2);
   }
-  const host = await installed(flags.full);
-  const bound = readBinding(host);
+  const host = await installed(flags);
+  const bound = readBinding(host, flags.client);
   // The current tier controls automatic local work. A route preview never
   // initiates a network refresh, a skill or an external worker.
   const autoCheck = ['E3', 'E4', 'E5'].includes(bound.tier) && ['verify', 'learn'].includes(flags.phase ?? bound.phase);
@@ -332,7 +342,7 @@ if (import.meta.main) {
   const report = renderReport({ ...host, flow }, flags);
   console.log(report.markdown);
   if (flags.check && (!report.valid || !flow.graph.ok || !Object.values(flow.checks).every(Boolean) ||
-    !flow.isa || !flow.plan.aligned || flow.hooks !== 'matched')) process.exitCode = 1;
+    !flow.isa || !flow.plan.aligned)) process.exitCode = 1;
   if (flags.github && (flow.github.status !== 'read' || flow.github.prs?.status === 'unavailable' ||
     flow.github.families.some(f => f.status !== 'read'))) process.exitCode = 1;
   if (!process.exitCode && (flow.github?.gaps || (flags.github && flags.check && flow.portfolio.status !== 'pins match'))) process.exitCode = 3;

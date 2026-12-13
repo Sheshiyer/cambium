@@ -186,6 +186,37 @@ test('only current, ordered production receipts earn stage markers', () => {
   assert.equal(progress({ status: 'held', reason: 'secret' }).summary, 'unavailable');
 });
 
+test('editor previews never borrow a Codex task, pool, completion mark or registered run', () => {
+  const host = fixture();
+  host.registered = { status: 'held', reason: 'unenrolled-workspace' };
+  host.readState = () => assert.fail('read another client’s session');
+  for (const client of ['cursor', 'grok-build', 'antigravity']) {
+    const flags = options(['--client', client, '--phase', 'build', '--full']);
+    const report = renderBanner(host, flags);
+    assert.match(report, client === 'antigravity' ? /\*\*Antigravity\*\*/ : /\*\*Cursor \/ Grok Build\*\*/);
+    assert.match(report, /\*\*Build\*\*/);
+    assert.match(report, /pool unknown · model unknown · phase evidence unavailable/);
+    assert.match(report, /registered run unavailable/);
+    assert.match(report, /Task\*\* · unavailable · effort unknown/);
+    assert.doesNotMatch(report, /balanced|private-test|unenrolled-workspace|Expected lifecycle|✓/);
+    const preview = renderBanner(host, options(['--client', client, '--tier', 'E4']));
+    assert.match(preview, /tier preview · E4 · band S/);
+    assert.match(preview, /phase evidence unavailable/);
+    assert.doesNotMatch(preview, /balanced|private-test|pool native/);
+  }
+  assert.ok(host.reads.every(path => !path.includes('session-rail')));
+});
+
+test('the shared command preserves Codex defaults and separates previews from reconciliation', () => {
+  assert.equal(options([]).client, 'codex');
+  assert.equal(options(['--client', 'grok-build']).client, 'cursor');
+  assert.equal(options(['--client', 'cursor', '--github']).check, true);
+  const flags = options(['--client', 'antigravity', '--tier', 'E5']);
+  assert.ok(!flags.github && !flags.check);
+  for (const args of [['--tier', 'E5'], ['--client', 'cursor', '--tier', 'E6'],
+    ['--client', 'constructor'], ['--client', 'grok'], ['--client', 'other']]) assert.throws(() => options(args));
+});
+
 test('bad metadata, unavailable routing and malformed display arguments fail visibly', () => {
   for (const args of [['--phase', 'unknown'], ['--model', 'noesis-a'], ['--skills', 'body\ntext'], ['--agents', '../path']]) {
     assert.throws(() => options(args));

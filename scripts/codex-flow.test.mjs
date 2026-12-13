@@ -215,6 +215,44 @@ test('the default is a local dry read even without a host or when the cache belo
   assert.deepEqual(calls, [['git', 'remote', 'get-url', 'origin'], ['test-home/.temperance_engine/bin/temperance-project-snapshot', '.', '--dry-run']]);
 });
 
+test('Cursor selects its own profile and Antigravity checks the project without any hook registry', async () => {
+  const profile = { schema: 'temperance.hook-profile.v1', status: 'active', registries: [
+    { path: '.codex/hooks.json', hooks: { SessionStart: [] } },
+    { path: '.cursor/hooks.json', hooks: { sessionStart: [{ command: '$HOME/bin/start' }] } },
+  ] };
+  const reads = [];
+  let installed = { hooks: { sessionStart: [{ command: 'home/bin/start' }] } };
+  const host = { root, home: 'home', read(path) {
+    reads.push(path);
+    return path.endsWith('hooks-profile.v1.json') ? profile : installed;
+  } };
+  const run = async (tool, args) => {
+    assert.notEqual(tool, 'gh');
+    return tool === 'git' ? origin : '';
+  };
+  const cursor = () => projectFlow(host, { client: 'cursor', check: true }, run);
+  const result = await cursor();
+  assert.equal(result.hooks, 'matched');
+  assert.equal(result.parallel, null);
+  assert.equal(result.checks['Hook profile'], true);
+  assert.ok(!('Route configuration' in result.checks));
+  assert.deepEqual(reads, ['.temperance_engine/router/hooks-profile.v1.json', '.cursor/hooks.json']);
+  installed = { hooks: profile.registries[0].hooks };
+  assert.equal((await cursor()).checks['Hook profile'], false);
+  installed = null;
+  assert.equal((await cursor()).hooks, 'unavailable');
+  installed = { hooks: profile.registries[1].hooks };
+  profile.registries.push(profile.registries[1]);
+  assert.equal((await cursor()).hooks, 'unavailable');
+  reads.length = 0;
+  const editor = await projectFlow(host, { client: 'antigravity', check: true }, run);
+  assert.deepEqual(reads, []);
+  assert.equal(editor.parallel, null);
+  assert.match(editor.hooks, /project instructions only/);
+  assert.ok(!('Hook profile' in editor.checks));
+  assert.equal(editor.checks['Project entry'], true);
+});
+
 test('hook drift and broken quest dependencies remain visible', () => {
   const hooks = { SessionStart: [{ hooks: [{ command: '$HOME/bin/first' }] }] };
   const profile = { schema: 'temperance.hook-profile.v1', status: 'active', registries: [{ path: '.codex/hooks.json', hooks }] };

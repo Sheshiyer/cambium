@@ -21,8 +21,10 @@ the existing owner tools. A phase transition keeps the launch pool.
 npm run --silent codex:banner
 npm run --silent codex:check
 npm run --silent codex:reconcile
+npm run --silent cambium -- --client cursor --phase verify --check
+npm run --silent cambium -- --client antigravity --phase verify --check
 ```
 
-See [PROJECT.md](../PROJECT.md#codex-banner) for evidence and exit codes.
+See [PROJECT.md](../PROJECT.md#shared-cambium-banner) for evidence and exit codes.
 Keep generated waves local. The host verifies their checkout, age and source
 fingerprints. Only the swarm control ledger claims execution approval.
