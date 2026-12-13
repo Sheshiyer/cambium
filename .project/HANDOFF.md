@@ -10,6 +10,14 @@ Search a specific historical heading only to resolve a missing fact.
 ISA and GSD retain acceptance and planning authority.
 Historical commands and completion claims are not fresh approvals.
 
+## 2026-12-13 · Shared client integration · [draft #467](https://github.com/Sheshiyer/cambium/pull/467)
+
+Codex, Antigravity and Cursor (Grok Build) picked up the project rule on
+`codex/cambium-review-20261213`. See `continuations.temperance_architecture.cambium_codex_banner`
+for the client checks and the #465 handoff. All eight proposed issues were
+already Todo on readback. The new draft is outside the eleven PRs in #466.
+Keep the five inherited test failures visible. No merge, deployment or dispatch.
+
 ## 2026-12-13 · Cambium flow and Hueman · #465
 
 The local review branch `codex/cambium-review-20261213` starts at main `0382f04a`.

@@ -434,10 +434,14 @@
     "temperance_architecture": {
       "cambium_codex_banner": {
         "updated": "2026-12-13",
-        "scope": "Codex replies, effort limits, local flow checks, Hueman identity and GitHub roadmap reconciliation",
-        "status": "awaiting-hermes-readback",
-        "review_note": "2026-12-13. The user accepted the local mapping and the eight Todo candidates as proposed. Hermes acknowledgement is pending. Board edits and dispatch remain out of scope.",
+        "scope": "Codex, Antigravity and Cursor (Grok Build) replies, effort limits, local flow checks, Hueman identity and GitHub roadmap reconciliation",
+        "status": "draft-pr-open",
+        "review_note": "Draft #467 returns the integration to #465. All eight original Todo candidates are listed. No board edits or dispatch by this branch. A separate Hermes acknowledgement for this return remains unverified.",
         "owner_decisions": {
+          "client_integration": {
+            "decided": "2026-12-13",
+            "delivery": "Push the review branch and open a draft PR against main. Keep the five inherited failures visible. No merge, deployment or board edits."
+          },
           "hueman_reference": {
             "decided": "2026-12-13",
             "source_url": "https://github.com/Sheshiyer/hueman",
@@ -469,12 +473,13 @@
         "reconcile": "npm run --silent codex:reconcile",
         "verification": {
           "observed": "2026-12-13",
-          "local": "347 focused tests passed. All seven stage lookups, five organ routes across seven branches, seven quest arcs, six dependencies and the graph checks passed. No registered execution in this linked worktree.",
+          "local": "351 focused checks passed. Seven stage lookups, five organ routes across seven branches, seven quest arcs, six dependencies, graph checks, type checking and bundle parity passed.",
           "hueman": "Workbench 131 passed and one skipped. Type checks, lint, bundle parity and standalone checks passed. Desktop and mobile browser probes resolved all four spellings to one source link, with intake and closeout disabled and no writes. The fresh Swift fixture verified the URL, aliases and absence of a runtime join.",
-          "suite": "npm run test on main passed 2818, failed 5 and skipped 9. The review branch passed 2841, failed 5 and skipped 9. Same three viewport evidence failures and two privacy failures in unchanged workers/quests/src/cortex-provenance-reader.test.ts. No evidence refreshed or checks waived.",
-          "reconciliation": "codex:reconcile exited 3 for the eight known missing board rows. All eight children of #458 and all 11 PR heads and bases matched. Four conflicts. The unresolved thread remains on #419."
+          "suite": "Baseline on main passed 2818, failed 5 and skipped 9. The same three viewport evidence failures and two privacy failures appeared at 108f30d9. See draft #467 for totals at the published head. No evidence refreshed or checks waived.",
+          "reconciliation": "Rechecked Project 14 on 2026-12-13. All 29 open issues and eight children of #458 were present. All 11 original PR references still matched. The new draft #467 is outside the #466 snapshot, so reconciliation reports a PR change with exit 3. The #419 thread remains open.",
+          "clients": "The bundled Codex prompt renderer included the current worktree and the three commands once each. Antigravity loaded the root AGENTS.md. Cursor (Grok Build) showed the same rule and four user hooks. Both editors showed the review branch. No external model prompts sent."
         },
-        "limits": "No registered execution or parallel work inferred. Hueman is a proof-only display record outside the 73 reviewed v2 actions. Keep website, download, distribution and release unverified.",
+        "limits": "No registered execution or parallel work inferred. Antigravity uses workspace rules only. Its separate skills budget excluded 84 entries. The project command requires no skill launch. Hueman remains a display record outside the 73 reviewed actions. Website and release unverified.",
         "hermes_handoff": {
           "repository": "Sheshiyer/cambium",
           "project": 14,
@@ -495,9 +500,9 @@
           ],
           "board_writes": false,
           "dispatch": false,
-          "source_revision": "c8a0c75258c85780ef27fb3589ad744ff9c3bcdf",
+          "source_revision": "1a217a4c6792a53481068288905c5104df000f95",
           "branch": "codex/cambium-review-20261213",
-          "evidence": "Read-only comparison on 2026-12-13 found 21 of 29 open issues on Project 14, 49 items and no status conflicts. Recheck every original before acting.",
+          "evidence": "Project 14 readback on 2026-12-13 showed 57 items, 29 of 29 open issues listed, zero state conflicts and all eight proposed issues in Todo. No further additions proposed. Recheck before acting.",
           "request": "Recheck each original issue and Project 14. Consider only still-open issues without a row for Todo. Leave existing statuses intact. Report exceptions and acknowledge in this handoff against #465. No automatic retry, Dots escalation or external delivery.",
           "acknowledgement": "unverified"
         },
@@ -722,9 +727,13 @@
           "base": "0382f04a244a3052398cf0216747b220fff91a51",
           "target": "main",
           "return_issue": 465,
-          "delivery": "local",
+          "delivery": "draft",
           "implementation": "c8a0c75258c85780ef27fb3589ad744ff9c3bcdf",
-          "first_review": "Independent #419 review completed before creating this branch. No review of this branch is implied."
+          "first_review": "Independent #419 review completed before creating this branch. No review of this branch is implied.",
+          "pr": 467,
+          "url": "https://github.com/Sheshiyer/cambium/pull/467",
+          "client_implementation": "c751202c2a94dcf131c4e6ab1f16e4b1c925f013",
+          "reconciliation": "1a217a4c6792a53481068288905c5104df000f95"
         }
       }
     },
