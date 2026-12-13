@@ -28,11 +28,31 @@ function localJson(root, path) {
   try { return JSON.parse(text(root, path)); } catch { return null; }
 }
 
-function reader(root) {
+// Grok Build can drop the empty reset before a second, URL-scoped Git helper.
+// Restore only that pair for local metadata reads. Never change the parent,
+// the configured helper itself, or the environment of GitHub requests.
+export function cursorGitEnv(source) {
+  const env = { ...source };
+  const count = Number(env.GIT_CONFIG_COUNT);
+  for (let i = 0; i + 1 < count; i++) {
+    const key = env[`GIT_CONFIG_KEY_${i}`];
+    if (!key) break;
+    if (/^credential\.https:\/\/\S+\.helper$/i.test(key) &&
+        key === env[`GIT_CONFIG_KEY_${i + 1}`] && env[`GIT_CONFIG_VALUE_${i + 1}`]) {
+      env[`GIT_CONFIG_VALUE_${i}`] ??= '';
+    }
+  }
+  return env;
+}
+
+function reader(root, client) {
   return async (tool, args) => {
     try {
+      const metadata = tool === 'git' && client === 'cursor' &&
+        (isDeepStrictEqual(args, ['remote', 'get-url', 'origin']) || isDeepStrictEqual(args, ['rev-parse', 'HEAD']));
       const { stdout } = await exec(tool, args, { cwd: root, timeout: 15_000, maxBuffer: 1024 * 1024,
-        env: { ...process.env, GH_HOST: 'github.com', GH_PROMPT_DISABLED: '1', GIT_OPTIONAL_LOCKS: '0' } });
+        env: { ...(metadata ? cursorGitEnv(process.env) : process.env),
+          GH_HOST: 'github.com', GH_PROMPT_DISABLED: '1', GIT_OPTIONAL_LOCKS: '0' } });
       return stdout.trim();
     } catch { return null; }
   };
@@ -351,7 +371,7 @@ export async function portfolioStatus(loadPins = () => import('./portfolio-found
   }
 }
 
-export async function projectFlow({ root, home, read }, flags, run = reader(root)) {
+export async function projectFlow({ root, home, read }, flags, run = reader(root, flags.client)) {
   const client = flags.client ?? 'codex';
   const config = localJson(root, '.planning/config.json');
   let codex;

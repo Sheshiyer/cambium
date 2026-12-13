@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkSpine, concurrencyLimits, hookStatus, nesting, planningState, portfolioStatus, projectFlow, readGitHub, reconcile, reconcileHandoff, reviewPins, roadmapDependencies, waveWidth } from './codex-flow.mjs';
+import { checkSpine, concurrencyLimits, cursorGitEnv, hookStatus, nesting, planningState, portfolioStatus, projectFlow, readGitHub, reconcile, reconcileHandoff, reviewPins, roadmapDependencies, waveWidth } from './codex-flow.mjs';
 import { QUEST_ARC_TEMPLATES as arcs, QUEST_ARC_SPINE as spine } from '../shared/quest-graph-templates.ts';
 import { QUEST_LINE } from '../bin/operator/quests/quests.ts';
 
@@ -244,6 +245,29 @@ test('the default is a local dry read even without a host or when the cache belo
   assert.equal(flow.width, 0);
   assert.equal(flow.hooks, 'unavailable');
   assert.deepEqual(calls, [['git', 'remote', 'get-url', 'origin'], ['test-home/.temperance_engine/bin/temperance-project-snapshot', '.', '--dry-run']]);
+});
+
+test('Cursor restores only a missing Git helper reset followed by the same configured helper', () => {
+  const key = 'credential.https://example.invalid/team.helper';
+  const source = Object.freeze({
+    PATH: process.env.PATH, GIT_CONFIG_COUNT: '3',
+    GIT_CONFIG_KEY_0: key, GIT_CONFIG_KEY_1: key, GIT_CONFIG_VALUE_1: 'fixture',
+    GIT_CONFIG_KEY_2: 'cambium.probe', GIT_CONFIG_VALUE_2: 'retained',
+  });
+  const probe = env => spawnSync('git', ['config', '--get', 'cambium.probe'], { env, encoding: 'utf8' });
+  assert.notEqual(probe(source).status, 0);
+  const repaired = cursorGitEnv(source);
+  assert.deepEqual(repaired, { ...source, GIT_CONFIG_VALUE_0: '' });
+  assert.equal(probe(repaired).stdout.trim(), 'retained');
+  for (const change of [
+    { GIT_CONFIG_VALUE_0: 'existing' },
+    { GIT_CONFIG_KEY_1: 'credential.https://other.invalid.helper' },
+    { GIT_CONFIG_VALUE_1: '' },
+    { GIT_CONFIG_KEY_0: 'cambium.other', GIT_CONFIG_KEY_1: 'cambium.other' },
+  ]) {
+    const input = { ...source, ...change };
+    assert.deepEqual(cursorGitEnv(input), input);
+  }
 });
 
 test('Cursor selects its own profile and Antigravity checks the project without any hook registry', async () => {
