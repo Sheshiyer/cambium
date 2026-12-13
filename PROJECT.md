@@ -119,6 +119,16 @@ If the editor supplied a tier, `--tier E1` through `--tier E5` preview its
 effort and review requirements. Without verified client concurrency, parallel
 work stays at zero. Missing hooks, credentials or session evidence stay visible.
 
+If Antigravity reports excluded skills, preview `node scripts/antigravity-skills.mjs`
+from this checkout. On a host with the managed Alchemy selection, add `--write`
+to create an ignored [discovery manifest](https://antigravity.google/docs/customization-discovery/)
+at `.agents/skills.json`. It defers shared skills outside the current selection
+while keeping project skills and the originals available. It leaves other
+clients and plugins alone and refuses to replace a different manifest.
+Reopen Cambium in Project Settings and check the customization totals before
+starting a new conversation. To undo or refresh, move the generated file
+aside, then rerun the command if needed.
+
 Omit `--check` for the compact reply. Add `--github` to reconcile on request.
 The existing Codex commands remain available.
 

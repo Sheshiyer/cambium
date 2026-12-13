@@ -9,6 +9,8 @@ apps/cambium-r3f/release/
 .readme-gen.json
 .playwright-mcp/
 .artifacts/
+# Local Antigravity discovery depends on the installed skill catalog.
+/.agents/skills.json
 __pycache__/
 *.pyc
 apps/cambium-r3f/public/assets/meshy/image-to-3d/*/optimized/model-*.glb
