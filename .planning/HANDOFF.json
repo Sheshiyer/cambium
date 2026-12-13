@@ -442,7 +442,8 @@
             "decided": "2026-12-13",
             "delivery": "Push the review branch and open a draft PR against main. Keep the five inherited failures visible. No merge, deployment or board edits.",
             "readiness": "Fix the five inherited failures and Antigravity budget, test the live client flows and prepare #467 for review and squash integration. No merge, deployment or board edits.",
-            "merge": "Squash #467, verify merged main in all three clients and reconcile issues with Project 14. No other PR disposition was requested."
+            "merge": "Squash #467, verify merged main in all three clients and reconcile issues with Project 14. No other PR disposition was requested.",
+            "handoff": "Merge the reconciliation handoff and verify exit 0 on the resulting main in Codex, Antigravity and Cursor (Grok Build). Preserve the PR comparison across later main advances."
           },
           "hueman_reference": {
             "decided": "2026-12-13",
@@ -565,13 +566,10 @@
             }
           ],
           "in_progress": [
-            4,
-            [
-              371,
-              458,
-              465,
-              466
-            ]
+            371,
+            458,
+            465,
+            466
           ]
         },
         "pr_review": {
@@ -580,6 +578,7 @@
           "owner": "Codex governor and independent reviewer",
           "status": "Four conflicts remain on #397, #420, #423 and #429. #419 still has one open thread and requires revision. Its independent review below was against the earlier main. All dispositions remain pending.",
           "main": "59179fbccea82b9593e5e96d179620d246401c19",
+          "comparison": "Use this baseline until the reviewed stack changes. Verify its ancestry against live main and the current checkout on each read. An advance does not renew any review or approval.",
           "scope": "13 December 2026 after #467. Verified all 11 open heads, base names and OIDs, 265 changed-file entries and review thread states. No head, base, path count or conflict flag changed from the saved comparison. No reported checks or formal closing references. #415 still targets #414 and #424 targets #423.",
           "changes": [
             {

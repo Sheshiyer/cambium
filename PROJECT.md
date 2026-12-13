@@ -161,8 +161,13 @@ list and reads `hermes_handoff` in the Cambium banner
 continuation of `.planning/HANDOFF.json`. Only requested open issues still
 missing from the board appear as Todo candidates. New gaps, closed issues
 and existing rows stay separate. A missing or closed return issue holds the
-proposal. For the linked PR review it compares main, head and base revisions,
-stack targets and file counts and reports unresolved threads and conflicts.
+proposal. The linked PR review compares heads, base revisions, stack targets
+and file counts and reports unresolved threads and conflicts. The saved
+`pr_review.main` is the review baseline. A later squash needs no handoff edit
+when live `main` descends from that baseline and the checkout contains the
+live tip. The command prints the observed revision and checks ancestry locally.
+If history is missing, fetch it and update the checkout before retrying.
+An advance never renews approval or clears changes to the reviewed stack.
 This command neither sends messages nor writes to GitHub.
 Partial reads stay unavailable. Both checks display
 portfolio pin drift separately from graph validity. Exit 0 means the requested

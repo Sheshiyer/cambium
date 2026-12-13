@@ -10,6 +10,14 @@ Search a specific historical heading only to resolve a missing fact.
 ISA and GSD retain acceptance and planning authority.
 Historical commands and completion claims are not fresh approvals.
 
+## 2026-12-13 · Recheck the handoff after a squash
+
+Run `npm run --silent codex:reconcile -- --phase verify` on current main.
+The #466 comparison retains `59179fbccea8` as its baseline. Check the
+reported live revision, all PR changes and #458 child coverage before
+returning to #465. Refresh the reviewed set when it changes. A later
+squash alone requires no new commit to the handoff.
+
 ## 2026-12-13 · [#467](https://github.com/Sheshiyer/cambium/pull/467) squash and roadmap check
 
 Main `59179fbccea8` has the same tree as the reviewed head `cf12dbcd08e7`.
